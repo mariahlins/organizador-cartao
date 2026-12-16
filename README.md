@@ -1,0 +1,95 @@
+<div align="center">
+
+<img src="icon-512.png" width="96" alt="Ícone do Organizador do cartão">
+
+# Organizador do cartão
+
+**Divida a fatura do cartão entre a família no estilo Tinder: uma compra por vez, deslize e pronto.**
+
+[![Abrir o app](https://img.shields.io/badge/abrir_o_app-4169e1?style=for-the-badge&logo=googlechrome&logoColor=white)](https://mariahlins.github.io/organizador-cartao/)
+
+![HTML](https://img.shields.io/badge/HTML_+_JS_puro-sem_dependências-4169e1?style=flat-square)
+![PWA](https://img.shields.io/badge/PWA-instalável_e_offline-4169e1?style=flat-square)
+![Privacidade](https://img.shields.io/badge/dados-só_no_seu_aparelho-2f855a?style=flat-square)
+
+</div>
+
+---
+
+Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai… e no fim ninguém lembra direito o que foi de quem. Este app lê o extrato, mostra **uma compra por vez** e você diz de quem é. No final, cada pessoa tem o total certinho, com a lista de compras pronta pra mandar no WhatsApp.
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="docs/classificar.png" width="250" alt="Tela de classificar"><br><sub><b>Classificar</b>: uma compra por vez</sub></td>
+    <td align="center"><img src="docs/resumo.png" width="250" alt="Tela de resumo"><br><sub><b>Resumo</b>: total de cada pessoa</sub></td>
+    <td align="center"><img src="docs/historico.png" width="250" alt="Tela de histórico"><br><sub><b>Histórico</b>: quem ainda deve</sub></td>
+  </tr>
+</table>
+<sub>Prints com dados fictícios.</sub>
+</div>
+
+## ✨ O que ele faz
+
+| | |
+|---|---|
+| 📥 **Importa o extrato** | CSV (Nubank, Inter, C6…), OFX ou texto colado da fatura. Ignora sozinho pagamentos, totais e compras repetidas. |
+| 🃏 **Deck estilo Tinder** | Arraste → para a pessoa sugerida, ← para **inconclusivo**, ou toque no botão da pessoa. |
+| 🧠 **Aprende com você** | Se a farmácia X foi da mãe no mês passado, ele já sugere a mãe. |
+| 👥 **Quantas pessoas quiser** | Adicione, renomeie e reordene. A ★ marca você, e seus gastos não entram em cobrança. |
+| ✎ **Divisão personalizada** | Espetinho de R$ 100? Você 40, mãe 25, pai 35. Ou divisão igual com um toque. |
+| 💸 **Adiantamentos** | A pessoa já te pagou parte de uma compra? Registre e ela some do que ela deve. |
+| ✅ **Controle de pagamento** | Registre pagamentos parciais ou "quitou tudo". Cada pessoa mostra quanto ainda falta. |
+| 🗂️ **Histórico de faturas** | Feche o mês, comece outro. Veja **quem ainda deve somando todas as faturas**. |
+| 📋 **Pronto pro WhatsApp** | Copie a lista de compras de cada pessoa, com total, valor já pago e quanto falta. |
+| 📱 **App no celular** | Instala na tela inicial, abre em tela cheia e funciona sem internet. |
+
+## 🚀 Como usar
+
+1. **Importar**: envie o arquivo do extrato ou cole o texto. Se for PDF, abra, selecione tudo e cole.
+2. **Classificar**: passe as compras uma a uma. Ficou na dúvida? Mande para *inconclusivo* e resolva depois.
+3. **Resumo**: confira os totais, ajuste o que precisar (✎) e copie a cobrança de cada pessoa.
+4. **Fechar fatura**: no fim do mês, use *Fechar fatura e arquivar*. Pagamentos atrasados continuam no **Histórico**.
+
+### Atalhos (no computador)
+
+| Tecla | Ação |
+|:---:|---|
+| `1`–`9` | atribuir à pessoa |
+| `Enter` / `→` | aceitar a sugestão |
+| `I` / `←` | inconclusivo |
+| `D` | dividir / personalizar |
+| `Z` | desfazer |
+
+## 📱 Instalar no celular
+
+- **Android (Chrome):** abra o app → menu ⋮ → **Adicionar à tela inicial**
+- **iPhone (Safari):** abra o app → Compartilhar → **Adicionar à Tela de Início**
+
+## 🔒 Privacidade
+
+Não tem servidor nem login, e nada é enviado para lugar nenhum. Tudo fica salvo **no navegador do seu aparelho** (`localStorage`).
+
+> [!IMPORTANT]
+> Por isso, celular e computador **não compartilham dados**, e limpar os dados do navegador apaga tudo.
+> Use **Histórico → Baixar backup (.json)** de vez em quando e **Restaurar backup** para levar os dados de um aparelho para outro.
+
+## 🛠️ Rodando localmente
+
+É um único `index.html`, sem build e sem dependências. Basta abrir o arquivo no navegador.
+
+Para testar a instalação como app e o modo offline, sirva por HTTP:
+
+```bash
+npx serve .
+# ou
+python -m http.server
+```
+
+```
+├── index.html            # o app inteiro (HTML + CSS + JS)
+├── sw.js                 # service worker (offline)
+├── manifest.webmanifest  # dados do app instalável
+├── icon-*.png            # ícones
+└── docs/                 # prints do README
+```
