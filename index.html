@@ -2,12 +2,20 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4169e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cartão">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Organizador do cartão</title>
 <style>
-:root{--bg:#f6f4ef;--card:#ffffff;--ink:#1d1b18;--mut:#6b665e;--line:#e4dfd5;--acc:#2f6f5e;--warn:#b7791f;--pos:#2f855a;--shadow:0 12px 32px rgba(0,0,0,.09)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#5fb39b;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}}
-:root[data-theme="dark"]{--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#5fb39b;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}
+:root{--bg:#f6f4ef;--card:#ffffff;--ink:#1d1b18;--mut:#6b665e;--line:#e4dfd5;--acc:#4169e1;--onacc:#ffffff;--warn:#b7791f;--pos:#2f855a;--shadow:0 12px 32px rgba(0,0,0,.09)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#7b9cf4;--onacc:#0d1530;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#7b9cf4;--onacc:#0d1530;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:16px}
@@ -15,7 +23,7 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12p
 h1{font-size:20px;margin:0;flex:1}
 nav{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px;overflow-x:auto}
 nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 12px;border-radius:9px;font:inherit;cursor:pointer;white-space:nowrap}
-nav button.on{background:var(--acc);color:#fff}
+nav button.on{background:var(--acc);color:var(--onacc)}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--line);color:var(--ink);font-size:12px;margin-left:4px}
 nav button.on .badge{background:rgba(255,255,255,.25);color:#fff}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -27,7 +35,7 @@ textarea{min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:
 .row>*{flex:1;min-width:120px}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;font:inherit;cursor:pointer;flex:0 0 auto;min-width:0}
 .btn:hover{border-color:var(--mut)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .btn.ghost{background:none}
 .btn.danger{color:#c0392b}
 .hidden{display:none!important}
@@ -100,7 +108,56 @@ details.fat summary::-webkit-details-marker{display:none}
 details.fat summary b{flex:1;font-size:16px}
 .mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mini span{font-size:12px;padding:3px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
-@media (max-width:520px){.tdesc{font-size:19px}.tval{font-size:28px}.deck{height:270px}td.s select{max-width:80px}}
+nav button i{font-style:normal;margin-right:4px}
+html{-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:contain}
+.deck{overscroll-behavior:contain}
+.choice:active,.btn:active{transform:scale(.97)}
+@media (hover:none){.keys{display:none}}
+/* ---------- CELULAR ---------- */
+@media (max-width:640px){
+  .wrap{padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+  header{padding-top:env(safe-area-inset-top)}
+  header h1{font-size:18px}
+  header #fatura{max-width:none!important;flex:1 1 100%}
+  nav{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:0;border-width:1px 0 0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:40;gap:0;overflow:visible}
+  nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;font-size:11px;position:relative}
+  nav button i{font-size:20px;margin:0}
+  nav button.on{background:none;color:var(--acc);font-weight:600}
+  nav .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0;background:var(--acc);color:var(--onacc);font-size:10px;min-width:17px;line-height:17px;padding:0 4px}
+  nav button.on .badge{background:var(--acc)}
+  /* inputs ≥16px evita zoom automático do iPhone */
+  textarea,input[type=text],input[type=number],select,.pchip input{font-size:16px}
+  .panel{padding:14px;border-radius:12px}
+  .deck{height:min(52vh,360px);margin-top:2px}
+  .tcard{padding:20px}
+  .choices{grid-template-columns:repeat(2,1fr);gap:8px}
+  .choice{padding:15px 8px;font-size:16px;min-height:54px}
+  .choice small{display:none}
+  .tools .btn{flex:1;padding:12px}
+  .btn{padding:11px 14px}
+  .row .btn{flex:1 1 auto}
+  /* editor vira bottom sheet */
+  #modal{align-items:flex-end;padding:0}
+  .mbox{max-width:none;border-radius:18px 18px 0 0;max-height:88vh;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .edgrid{grid-template-columns:1fr 92px 92px}
+  /* tabelas do resumo: linha empilhada */
+  table,tbody,tr,td{display:block;width:100%}
+  tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line)}
+  td{border:0;padding:0}
+  td.d{grid-row:1;grid-column:1;width:auto}
+  td.v{grid-row:1;grid-column:3;font-weight:600}
+  td:not(.d):not(.v):not(.s){grid-column:1/-1;grid-row:2}
+  td.s{grid-column:1/-1;grid-row:3;width:auto;display:flex;gap:6px;justify-content:flex-end}
+  td.s select{max-width:none;flex:0 1 170px;font-size:14px;padding:5px}
+  .edbtn{font-size:18px;padding:2px 10px}
+  .phead .btn{flex:1 1 100%}
+  .pay input{flex:1 1 90px;width:auto}
+  .pay .btn{flex:1 1 auto}
+  .tot{grid-template-columns:repeat(2,1fr)}
+  .tot b{font-size:17px}
+}
+@media (max-width:520px){.tdesc{font-size:19px}.tval{font-size:30px}}
 </style>
 </head>
 <body>
@@ -110,11 +167,11 @@ details.fat summary b{flex:1;font-size:16px}
     <input id="fatura" type="text" placeholder="Nome da fatura (ex: Dez/2026)" style="max-width:220px">
   </header>
   <nav id="tabs">
-    <button data-v="importar" class="on">Importar</button>
-    <button data-v="classificar">Classificar <span class="badge" id="bPend">0</span></button>
-    <button data-v="resumo">Resumo</button>
-    <button data-v="historico">Histórico</button>
-    <button data-v="pessoas">Pessoas</button>
+    <button data-v="importar" class="on"><i>📥</i><span>Importar</span></button>
+    <button data-v="classificar"><i>🃏</i><span>Classificar</span> <span class="badge" id="bPend">0</span></button>
+    <button data-v="resumo"><i>📊</i><span>Resumo</span></button>
+    <button data-v="historico"><i>🗂️</i><span>Histórico</span></button>
+    <button data-v="pessoas"><i>👥</i><span>Pessoas</span></button>
   </nav>
 
   <!-- IMPORTAR -->
@@ -221,7 +278,7 @@ details.fat summary b{flex:1;font-size:16px}
 </div>
 
 <script>
-const PAL=['#2f6f5e','#c05640','#3b6ea5','#8e44ad','#c9971c','#2c7a7b','#b83280','#5a6475','#7a5c3a'];
+const PAL=['#4169e1','#c05640','#2f855a','#8e44ad','#c9971c','#2c7a7b','#b83280','#5a6475','#7a5c3a'];
 const KEY='orgcartao-v1';
 function uid(){return Math.random().toString(36).slice(2,9)}
 function pad(n){return String(n).padStart(2,'0')}
@@ -471,7 +528,9 @@ function escolher(id){
   if(splitMode){if(id==='inc')return;splitSel.has(id)?splitSel.delete(id):splitSel.add(id);renderChoices(t);return}
   fly(id==='inc'?-1:1,()=>atribuir(t,id==='inc'?'inc':[id]));
 }
+function vibrar(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 function fly(dir,fn){
+  vibrar(dir>0?12:[8,40,8]);
   const top=deck.querySelector('.tcard:not(.back)');
   if(top){top.style.transform=`translateX(${dir*600}px) rotate(${dir*25}deg)`;top.style.opacity='0'}
   setTimeout(()=>{fn();render()},180);
@@ -783,6 +842,9 @@ document.getElementById('btnClearMem').onclick=()=>{if(confirm('Esquecer todas a
 
 render();
 if(S.txs.length&&pend().length)go('classificar');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// pede ao navegador para não apagar os dados salvos sem perguntar
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
 </body>
 </html>
