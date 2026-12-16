@@ -6,10 +6,10 @@
 
 **Divida a fatura do cartão entre a família no estilo Tinder: uma compra por vez, deslize e pronto.**
 
-[![Abrir o app](https://img.shields.io/badge/abrir_o_app-4169e1?style=for-the-badge&logo=googlechrome&logoColor=white)](https://mariahlins.github.io/organizador-cartao/)
+[![Abrir o app](https://img.shields.io/badge/abrir_o_app-002db5?style=for-the-badge&logo=googlechrome&logoColor=white)](https://mariahlins.github.io/organizador-cartao/)
 
-![HTML](https://img.shields.io/badge/HTML_+_JS_puro-sem_dependências-4169e1?style=flat-square)
-![PWA](https://img.shields.io/badge/PWA-instalável_e_offline-4169e1?style=flat-square)
+![HTML](https://img.shields.io/badge/HTML_+_JS_puro-sem_dependências-002db5?style=flat-square)
+![PWA](https://img.shields.io/badge/PWA-instalável_e_offline-002db5?style=flat-square)
 ![Privacidade](https://img.shields.io/badge/dados-só_no_seu_aparelho-2f855a?style=flat-square)
 
 </div>

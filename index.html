@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4169e1">
+<meta name="theme-color" content="#002db5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cartão">
@@ -13,9 +13,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Organizador do cartão</title>
 <style>
-:root{--bg:#f6f4ef;--card:#ffffff;--ink:#1d1b18;--mut:#6b665e;--line:#e4dfd5;--acc:#4169e1;--onacc:#ffffff;--warn:#b7791f;--pos:#2f855a;--shadow:0 12px 32px rgba(0,0,0,.09)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#7b9cf4;--onacc:#0d1530;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}}
-:root[data-theme="dark"]{--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#7b9cf4;--onacc:#0d1530;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}
+:root{--bg:#f6f4ef;--card:#ffffff;--ink:#1d1b18;--mut:#6b665e;--line:#e4dfd5;--acc:#002db5;--onacc:#ffffff;--warn:#b7791f;--pos:#2f855a;--shadow:0 12px 32px rgba(0,0,0,.09)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#7f9bff;--onacc:#0d1530;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#7f9bff;--onacc:#0d1530;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:16px}
@@ -108,6 +108,18 @@ details.fat summary::-webkit-details-marker{display:none}
 details.fat summary b{flex:1;font-size:16px}
 .mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mini span{font-size:12px;padding:3px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.drop{position:relative;display:flex;align-items:center;gap:12px;padding:16px;border:2px dashed var(--line);border-radius:14px;background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
+.drop.tem{border-style:solid;border-color:var(--acc)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.drop:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.dico{font-size:28px;line-height:1;flex:0 0 auto}
+.dtxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.dtxt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtxt small{color:var(--mut);font-size:13px}
+.dbtn{flex:0 0 auto;background:var(--acc);color:var(--onacc);padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px}
+.ou{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin:14px 0 8px}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
 nav button i{font-style:normal;margin-right:4px}
 html{-webkit-tap-highlight-color:transparent}
 body{overscroll-behavior-y:contain}
@@ -179,9 +191,13 @@ body{overscroll-behavior-y:contain}
     <div class="panel">
       <h2>1. Traga o extrato</h2>
       <p class="hint">Aceita CSV (Nubank, Inter, C6, etc.), OFX ou texto colado da fatura/app. PDF: abra, selecione tudo, copie e cole aqui.</p>
-      <div class="row" style="margin-bottom:10px">
+      <label class="drop" id="drop">
         <input type="file" id="file" accept=".csv,.ofx,.txt,.tsv" multiple>
-      </div>
+        <span class="dico">📄</span>
+        <span class="dtxt"><b id="dropTit">Escolher arquivo do extrato</b><small id="dropSub">CSV, OFX ou TXT · ou arraste para cá</small></span>
+        <span class="dbtn">Procurar</span>
+      </label>
+      <div class="ou"><span>ou cole o texto</span></div>
       <textarea id="paste" placeholder="Cole aqui. Ex:&#10;12/11  IFOOD *RESTAURANTE        45,90&#10;13/11  FARMACIA PAGUE MENOS     R$ 32,10&#10;14/11  MAGAZINE LUIZA  03/10   R$ 120,00"></textarea>
       <div class="row" style="margin-top:10px">
         <button class="btn pri" id="btnImport">Adicionar compras</button>
@@ -278,7 +294,7 @@ body{overscroll-behavior-y:contain}
 </div>
 
 <script>
-const PAL=['#4169e1','#c05640','#2f855a','#8e44ad','#c9971c','#2c7a7b','#b83280','#5a6475','#7a5c3a'];
+const PAL=['#002db5','#c05640','#2f855a','#8e44ad','#c9971c','#2c7a7b','#b83280','#5a6475','#7a5c3a'];
 const KEY='orgcartao-v1';
 function uid(){return Math.random().toString(36).slice(2,9)}
 function pad(n){return String(n).padStart(2,'0')}
@@ -287,6 +303,8 @@ const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let S=load();
+// migra cores antigas do "Eu" para o azul atual
+S.people.forEach(p=>{if(p.color==='#4169e1'||p.color==='#2f6f5e')p.color='#002db5'});
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.people))return Object.assign({txs:[],memory:{},fatura:'',hist:[],pagos:{},arquivo:[]},s)}catch(e){}
   return{people:[{id:uid(),name:'Eu',color:PAL[0],eu:true}],txs:[],memory:{},fatura:'',hist:[],pagos:{},arquivo:[]};
@@ -454,10 +472,21 @@ document.getElementById('btnImport').onclick=async()=>{
   if(txt.trim()){const r=ingest(parseQualquer(txt),'colado');for(const k in tot)tot[k]+=r[k]}
   if(!files.length&&!txt.trim()){msg.textContent='Escolha um arquivo ou cole o texto.';return}
   msg.textContent=`✓ ${tot.add} compras adicionadas`+(tot.ign?` · ${tot.ign} pagamentos/totais ignorados`:'')+(tot.dup?` · ${tot.dup} repetidas puladas`:'')+(tot.add?' → vá para Classificar':' · nada reconhecido; confira o formato');
-  document.getElementById('paste').value='';document.getElementById('file').value='';
+  document.getElementById('paste').value='';document.getElementById('file').value='';mostrarArquivos();
   render();
   if(tot.add)setTimeout(()=>go('classificar'),700);
 };
+const fileIn=document.getElementById('file'),drop=document.getElementById('drop');
+function mostrarArquivos(){
+  const fs=[...fileIn.files];
+  drop.classList.toggle('tem',fs.length>0);
+  document.getElementById('dropTit').textContent=fs.length?(fs.length===1?fs[0].name:fs.length+' arquivos selecionados'):'Escolher arquivo do extrato';
+  document.getElementById('dropSub').textContent=fs.length?'Toque em "Adicionar compras" para ler · ou troque o arquivo':'CSV, OFX ou TXT · ou arraste para cá';
+}
+fileIn.onchange=mostrarArquivos;
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length){try{fileIn.files=e.dataTransfer.files}catch(err){}mostrarArquivos()}});
 function arquivarAtual(){
   if(!S.txs.length)return false;
   S.arquivo.unshift({id:uid(),fatura:S.fatura||('Fatura de '+new Date().toLocaleDateString('pt-BR',{month:'short',year:'numeric'})),

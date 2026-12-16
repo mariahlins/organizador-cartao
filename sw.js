@@ -1,6 +1,6 @@
 // Service worker: deixa o app funcionando offline.
 // Estratégia: rede primeiro (pega versão nova quando há internet), cache como reserva.
-const CACHE = 'orgcartao-v2';
+const CACHE = 'orgcartao-v3';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
