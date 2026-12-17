@@ -260,6 +260,9 @@ body{overscroll-behavior-y:contain}
 /* ===== visual profissional ===== */
 .hero{padding:20px}
 #impMsg:empty,.badge:empty{display:none}
+.pill{display:inline-block;font-size:11px;font-weight:600;line-height:18px;padding:0 7px;border-radius:999px;background:var(--acc-soft);color:var(--acc);vertical-align:1px}
+.atual .chk.aberta{flex-basis:100%;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px;margin:0}
+.atual .hint.aberta{flex-basis:100%;margin:0;font-size:12px}
 #impMsg{margin-top:10px}
 .hero h2{font-size:18px;margin-bottom:4px}
 .drop.big{flex-direction:column;justify-content:center;text-align:center;gap:10px;padding:34px 16px;min-height:170px}
@@ -729,13 +732,16 @@ function ingest(list,origem){
   const negs=list.filter(t=>t.amount<0).length;
   if(negs>list.length/2)list.forEach(t=>t.amount=-t.amount);
   const existing=new Set(S.txs.map(t=>t.key));
+  const usados=new Set();   // compras já existentes que casaram com alguma desta importação
   const seen={};let add=0,ign=0,dup=0,auto=0;
   for(const t of list){
     if(IGNORE.test(norm(t.desc))&&t.amount<0||/^(total|saldo|subtotal)/i.test(norm(t.desc))){ign++;continue}
     const base=t.date+'|'+norm(t.desc)+'|'+t.amount.toFixed(2);
     seen[base]=(seen[base]||0)+1;
     const key=base+'#'+seen[base];
-    if(existing.has(key)){dup++;continue}
+    if(existing.has(key)){const e=S.txs.find(x=>x.key===key);if(e)usados.add(e.id);dup++;continue}
+    const par=mesmaCompra(t,usados);   // fatura parcial → completa: mesma compra escrita diferente
+    if(par){usados.add(par.id);dup++;continue}
     const nt={id:uid(),key,date:t.date,desc:t.desc.trim(),amount:Math.round(t.amount*100)/100,parcela:parcelaDe(t.desc+' '+(t.extra||'')),owners:null,origem};
     nt.cat=catDe(nt.desc);
     const ant=nt.parcela&&acharParcela(nt);
@@ -743,7 +749,17 @@ function ingest(list,origem){
     S.txs.push(nt);
     add++;
   }
+  if(S.aberta)S.parcialAte=new Date().toISOString();
   save();return{add,ign,dup,auto};
+}
+
+// Mesma data e valor + nome parecido = mesma compra (o app e o arquivo do banco escrevem diferente)
+function palavras(s){return norm(s).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=4&&!/^\d+$/.test(w))}
+const dm5=d=>String(d).replace(/^(\d)\//,'0$1/').replace(/\/(\d)(?!\d)/,'/0$1').slice(0,5);
+function mesmaCompra(t,usados){
+  const v=Math.round(t.amount*100)/100,ws=palavras(t.desc);
+  return S.txs.find(e=>!usados.has(e.id)&&Math.abs(e.amount-v)<0.005&&(!e.date||!t.date||dm5(e.date)===dm5(t.date))&&
+    (merchantKey(e.desc)===merchantKey(t.desc)||palavras(e.desc).some(w=>ws.some(x=>x.startsWith(w.slice(0,5))||w.startsWith(x.slice(0,5))))));
 }
 
 /* ---------- ESTADO ---------- */
@@ -810,7 +826,7 @@ async function lerArquivo(f){
 }
 function relatar(tot){
   const msg=document.getElementById('impMsg');
-  msg.textContent=`${tot.add} compras adicionadas`+(tot.auto?` · ${tot.auto} parcelas já atribuídas sozinhas`:'')+(tot.ign?` · ${tot.ign} pagamentos/totais ignorados`:'')+(tot.dup?` · ${tot.dup} repetidas puladas`:'')+(tot.add?'':' · nada reconhecido; confira o formato');
+  msg.textContent=`${tot.add} compras adicionadas`+(tot.auto?` · ${tot.auto} parcelas já atribuídas sozinhas`:'')+(tot.ign?` · ${tot.ign} pagamentos/totais ignorados`:'')+(tot.dup?` · ${tot.dup} já estavam na fatura`:'')+(tot.add?'':' · nada reconhecido; confira o formato');
   render();
   if(tot.add)setTimeout(()=>go('classificar'),900);
 }
@@ -840,16 +856,20 @@ function renderAtual(){
   const el=document.getElementById('faturaAtual');
   if(!S.txs.length){el.innerHTML='';return}
   const tot=S.txs.reduce((s,t)=>s+t.amount,0),n=pend().length;
-  el.innerHTML=`<div class="info"><b>${esc(S.fatura||'Fatura atual')}</b> · ${S.txs.length} compras · ${brl(tot)}<small>${n?n+' para classificar':'Tudo classificado'}</small></div>
-    ${n?`<button class="btn sm pri" onclick="go('classificar')">Classificar</button>`:''}<button class="btn sm" id="btnNova">Fechar e arquivar</button>`;
+  const dt=S.parcialAte?new Date(S.parcialAte).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
+  el.innerHTML=`<div class="info"><b>${esc(S.fatura||'Fatura atual')}</b>${S.aberta?' <span class="pill">Parcial</span>':''} · ${S.txs.length} compras · ${brl(tot)}<small>${n?n+' para classificar':'Tudo classificado'}${S.aberta&&dt?' · atualizada em '+dt:''}</small></div>
+    ${n?`<button class="btn sm pri" onclick="go('classificar')">Classificar</button>`:''}<button class="btn sm" id="btnNova">Fechar e arquivar</button>
+    <label class="chk aberta"><input type="checkbox" id="chkAberta" ${S.aberta?'checked':''}> A fatura ainda está aberta (parcial)</label>
+    ${S.aberta?'<p class="hint aberta">Quando a fatura fechar, importe o arquivo completo aqui. Só as compras novas entram, e a cobrança mostra o que já foi enviado e o que é novo.</p>':''}`;
   document.getElementById('btnNova').onclick=fecharFatura;
+  document.getElementById('chkAberta').onchange=e=>{S.aberta=e.target.checked;if(S.aberta&&!S.parcialAte)S.parcialAte=new Date().toISOString();save();render()};
 }
 function arquivarAtual(){
   if(!S.txs.length)return false;
   S.arquivo.unshift({id:uid(),fatura:S.fatura||('Fatura de '+new Date().toLocaleDateString('pt-BR',{month:'short',year:'numeric'})),
     fechada:new Date().toISOString(),txs:S.txs,people:JSON.parse(JSON.stringify(S.people)),pagos:S.pagos,
-    recado:S.recado||'',recados:S.recados||{},enviados:S.enviados||{},pixOff:S.pixOff||{}});
-  S.txs=[];S.hist=[];S.pagos={};S.recado='';S.recados={};S.enviados={};S.pixOff={};S.fatura='';fat.value='';save();return true;
+    recado:S.recado||'',recados:S.recados||{},enviados:S.enviados||{},pixOff:S.pixOff||{},cobrados:S.cobrados||{}});
+  S.txs=[];S.hist=[];S.pagos={};S.recado='';S.recados={};S.enviados={};S.pixOff={};S.cobrados={};S.aberta=false;S.parcialAte='';S.fatura='';fat.value='';save();return true;
 }
 function fecharFatura(){
   const m=document.getElementById('impMsg');
@@ -1095,7 +1115,7 @@ function selOwner(t){
 function renderResumo(){
   const {per,total}=calc();const inc=incs(),pe=pend();
   const incT=inc.reduce((a,t)=>a+t.amount,0),peT=pe.reduce((a,t)=>a+t.amount,0);
-  document.getElementById('totais').innerHTML=`<div><span>Total da fatura</span><b>${brl(total)}</b><span>${S.txs.length} lançamentos</span></div>`+
+  document.getElementById('totais').innerHTML=`<div><span>${S.aberta?'Total parcial':'Total da fatura'}</span><b>${brl(total)}</b><span>${S.txs.length} lançamentos</span></div>`+
     Object.values(per).map(r=>`<div style="border-left:4px solid ${r.p.color}"><span>${esc(r.p.name)}</span><b>${brl(r.total)}</b><span>${r.itens.length} compras${r.p.eu||!r.total?'':r.falta<=0.009?' · <span class="ok">✓ pago</span>':` · <span class="due">falta ${brl(r.falta)}</span>`}</span></div>`).join('')+
     (inc.length?`<div style="border-left:4px dashed var(--warn)"><span>Inconclusivo</span><b>${brl(incT)}</b><span>${inc.length} compras</span></div>`:'')+
     (pe.length?`<div><span>Não classificado</span><b>${brl(peT)}</b><span>${pe.length} no deck</span></div>`:'');
@@ -1164,7 +1184,7 @@ function renderHistorico(){
     S.arquivo=S.arquivo.filter(x=>x.id!==a.id);
     // reincorpora pessoas que não existem mais
     a.people.forEach(p=>{if(!P(p.id))S.people.push(p)});
-    S.txs=a.txs;S.pagos=a.pagos||{};S.recado=a.recado||'';S.recados=a.recados||{};S.enviados=a.enviados||{};S.pixOff=a.pixOff||{};S.fatura=a.fatura;fat.value=a.fatura;save();go(pend().length?'classificar':'resumo');
+    S.txs=a.txs;S.pagos=a.pagos||{};S.recado=a.recado||'';S.recados=a.recados||{};S.enviados=a.enviados||{};S.pixOff=a.pixOff||{};S.cobrados=a.cobrados||{};S.fatura=a.fatura;fat.value=a.fatura;save();go(pend().length?'classificar':'resumo');
   });
   box.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{
     const a=S.arquivo.find(x=>x.id===b.dataset.hdel);
@@ -1277,9 +1297,15 @@ const preencher=(s,v)=>String(s).replace(/\{(nome|falta|total|fatura)\}/gi,(_,k)
 function mensagem(F,fid,pid){
   const r=calc(F).per[pid];const c=S.cfg||{};
   const v={nome:r.p.name,total:brl(r.total),falta:brl(Math.max(0,r.falta)),fatura:F.fatura||'fatura atual'};
-  const L=[preencher(c.saudacao||'Oi, {nome}!',v),`Segue o resumo do cartão${F.fatura?' — '+F.fatura:''}:`,''];
-  for(const {t,share,adi,com} of r.itens)
-    L.push(`• ${t.date?t.date+' ':''}${t.desc}${t.parcela?' ('+t.parcela+')':''}: ${brl(share)}${com.length?` (sua parte de ${brl(t.amount)})`:''}${adi?` — já adiantou ${brl(adi)}`:''}`);
+  const dm=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  const parc=F.aberta?` (parcial${F.parcialAte?' até '+dm(F.parcialAte):''})`:'';
+  const L=[preencher(c.saudacao||'Oi, {nome}!',v),`Segue o resumo do cartão${F.fatura?' — '+F.fatura:''}${parc}:`,''];
+  const item=({t,share,adi,com})=>`• ${t.date?t.date+' ':''}${t.desc}${t.parcela?' ('+t.parcela+')':''}: ${brl(share)}${com.length?` (sua parte de ${brl(t.amount)})`:''}${adi?` — já adiantou ${brl(adi)}`:''}`;
+  const cob=(F.cobrados||{})[pid],{velhos,novos}=separarNovos(r,cob);
+  if(cob&&velhos.length&&novos.length){
+    L.push(`Já enviadas em ${dm(cob.d)}: ${velhos.length} compra${velhos.length>1?'s':''}, ${brl(velhos.reduce((s,x)=>s+x.share,0))}`,'',`*Novas desde então:*`);
+    novos.forEach(x=>L.push(item(x)));
+  }else r.itens.forEach(x=>L.push(item(x)));
   L.push('',`*Total: ${brl(r.total)}*`);
   if(r.pago>0.009)L.push(`Já pago: ${brl(r.pago)}`);
   L.push(r.falta>0.009?`*Falta: ${brl(r.falta)}*`:'Está tudo pago. Valeu!');
@@ -1288,6 +1314,11 @@ function mensagem(F,fid,pid){
   const pix=r.falta>0.009&&!(F.pixOff||{})[pid]&&pixPayload(r.falta);
   if(pix)L.push('',`Pix copia e cola (${brl(r.falta)}):`,pix);
   return L.join('\n');
+}
+function separarNovos(r,cob){
+  if(!cob)return{velhos:[],novos:r.itens};
+  const ids=new Set(cob.ids);
+  return{velhos:r.itens.filter(x=>ids.has(x.t.id)),novos:r.itens.filter(x=>!ids.has(x.t.id))};
 }
 function abrirWhats(pid,texto){
   let fone=String((P(pid)||{}).fone||'').replace(/\D/g,'');
@@ -1334,7 +1365,7 @@ function renderCobrar(){
   const env=F.enviados||{};
   lista.innerHTML=rs.map(r=>{const pid=r.p.id;const q=r.falta<=0.009;const temFone=!!(P(pid)||{}).fone;
     return `<div class="panel person cobcard ${q?'quitado':''}" data-cob="${pid}" style="border-left-color:${r.p.color}">
-      <div class="phead"><h2>${esc(r.p.name)}</h2>${env[pid]?`<span class="enviado">✓ enviado ${new Date(env[pid]).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:''}
+      <div class="phead"><h2>${esc(r.p.name)}</h2>${(()=>{const c=(F.cobrados||{})[pid];const n=c?separarNovos(r,c).novos.length:0;return n?`<span class="pill">${n} nova${n>1?'s':''}</span>`:''})()}${env[pid]?`<span class="enviado">✓ enviado ${new Date(env[pid]).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:''}
         <span class="sum">${q?'<span class="ok">✓ quitado</span>':`<span class="due">${brl(r.falta)}</span>`}</span></div>
       <div class="linha"><input type="text" data-rp="${pid}" value="${esc((F.recados||{})[pid]||'')}" placeholder="Recado só para ${esc(r.p.name)} (ex: vou gerar um boleto)"></div>
       ${q?'':`<div class="linha"><label class="chk"><input type="checkbox" data-px="${pid}" ${(F.pixOff||{})[pid]?'':'checked'}> Incluir Pix copia e cola</label></div>`}
@@ -1346,7 +1377,8 @@ function renderCobrar(){
   const ajustar=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'};
   lista.querySelectorAll('[data-msg]').forEach(t=>{ajustar(t);t.oninput=()=>ajustar(t)});
   const regen=pid=>{const t=lista.querySelector(`[data-msg="${pid}"]`);t.value=mensagem(F,cobFid,pid);ajustar(t)};
-  const marcar=pid=>{F.enviados=F.enviados||{};F.enviados[pid]=new Date().toISOString();save();
+  const marcar=pid=>{F.enviados=F.enviados||{};F.enviados[pid]=new Date().toISOString();
+    F.cobrados=F.cobrados||{};F.cobrados[pid]={d:F.enviados[pid],ids:calc(F).per[pid].itens.map(x=>x.t.id)};save();
     const h=lista.querySelector(`[data-cob="${pid}"] .phead`);if(h&&!h.querySelector('.enviado'))h.querySelector('h2').insertAdjacentHTML('afterend','<span class="enviado">✓ enviado agora</span>')};
   lista.querySelectorAll('[data-rp]').forEach(i=>i.oninput=()=>{F.recados=F.recados||{};F.recados[i.dataset.rp]=i.value;save();regen(i.dataset.rp)});
   lista.querySelectorAll('[data-px]').forEach(c=>c.onchange=()=>{F.pixOff=F.pixOff||{};if(c.checked)delete F.pixOff[c.dataset.px];else F.pixOff[c.dataset.px]=true;save();regen(c.dataset.px)});

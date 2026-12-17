@@ -50,6 +50,7 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
 | 📅 **Vencimento** | Aviso de quantos dias faltam e quanto falta receber, além de um lembrete mensal para o calendário (.ics). |
 | 📷 **Ler foto ou print** | Tire foto da fatura e o texto é lido no próprio aparelho (OCR). Você confere antes de adicionar. |
 | ☁️ **Sincronização opcional** | Celular e computador com os mesmos dados, em tempo real. Login com Google e **criptografia de ponta a ponta** com senha sua. |
+| 🧾 **Fatura parcial** | Com a fatura ainda aberta, importa e cobra o que já tem. Quando fechar, importa o arquivo completo: compras repetidas são reconhecidas (mesmo escritas diferente) e a mensagem separa o que já foi enviado do que é novo. |
 | 🌓 **Tema claro e escuro** | Automático (segue o aparelho) ou escolhido no botão do topo. |
 | 📱 **App no celular** | Instala na tela inicial, abre em tela cheia e funciona sem internet. |
 
