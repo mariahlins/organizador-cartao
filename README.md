@@ -23,7 +23,7 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
   <tr>
     <td align="center"><img src="docs/classificar.png" width="250" alt="Tela de classificar"><br><sub><b>Classificar</b>: uma compra por vez</sub></td>
     <td align="center"><img src="docs/resumo.png" width="250" alt="Tela de resumo"><br><sub><b>Resumo</b>: total de cada pessoa</sub></td>
-    <td align="center"><img src="docs/historico.png" width="250" alt="Tela de histórico"><br><sub><b>Histórico</b>: gráficos e vencimento</sub></td>
+    <td align="center"><img src="docs/cobrar.png" width="250" alt="Tela de cobranças"><br><sub><b>Cobrar</b>: mensagem por pessoa</sub></td>
   </tr>
 </table>
 <sub>Prints com dados fictícios.</sub>
@@ -50,6 +50,7 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
 | 📅 **Vencimento** | Aviso de quantos dias faltam e quanto falta receber, além de um lembrete mensal para o calendário (.ics). |
 | 📷 **Ler foto ou print** | Tire foto da fatura e o texto é lido no próprio aparelho (OCR). Você confere antes de adicionar. |
 | ☁️ **Sincronização opcional** | Celular e computador com os mesmos dados, em tempo real. Login com Google e **criptografia de ponta a ponta** com senha sua. |
+| 🌓 **Tema claro e escuro** | Automático (segue o aparelho) ou escolhido no botão do topo. |
 | 📱 **App no celular** | Instala na tela inicial, abre em tela cheia e funciona sem internet. |
 
 ## 🚀 Como usar
@@ -96,6 +97,7 @@ seus dados ─► gzip ─► AES-GCM 256 ─► Firestore
 
 > [!WARNING]
 > **Se você esquecer a senha de criptografia, os dados da nuvem não podem ser recuperados.** Os dados que já estão em cada aparelho continuam lá.
+> Em **Esqueceu a senha?** dá para recomeçar com uma senha nova usando os dados do aparelho. Se outro aparelho ainda estiver desbloqueado, use **Trocar senha** nele e nada se perde.
 
 > [!NOTE]
 > **Sobre o repositório ser público:** o arquivo [`firebase-config.js`](firebase-config.js) não é segredo, porque todo app web do Firebase expõe esses valores no navegador. A proteção vem das regras de acesso e da criptografia, não de esconder a configuração.

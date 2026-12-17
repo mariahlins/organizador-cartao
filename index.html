@@ -12,12 +12,21 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Organizador do cartão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('orgcartao-tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
-:root{--bg:#f6f4ef;--card:#ffffff;--ink:#1d1b18;--mut:#6b665e;--line:#e4dfd5;--acc:#002db5;--onacc:#ffffff;--warn:#b7791f;--pos:#2f855a;--shadow:0 12px 32px rgba(0,0,0,.09)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#7f9bff;--onacc:#0d1530;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}}
-:root[data-theme="dark"]{--bg:#151513;--card:#201f1c;--ink:#efece6;--mut:#a29d93;--line:#36342e;--acc:#7f9bff;--onacc:#0d1530;--warn:#e0a84a;--pos:#68d391;--shadow:0 12px 32px rgba(0,0,0,.45)}
+:root{color-scheme:light;--bg:#f5f6f8;--card:#ffffff;--soft:#f2f4f7;--ink:#101828;--ink2:#344054;--mut:#667085;--line:#e4e7ec;--line2:#d0d5dd;
+  --acc:#002db5;--acc-soft:rgba(0,45,181,.08);--onacc:#ffffff;--warn:#b54708;--warn-soft:#fffaeb;--pos:#067647;--danger:#d92d20;
+  --shadow:0 1px 2px rgba(16,24,40,.05);--shadow-lg:0 16px 32px -8px rgba(16,24,40,.14),0 4px 8px -4px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c0d10;--card:#15171c;--soft:#1c1f25;--ink:#f2f4f7;--ink2:#cfd4dc;--mut:#98a2b3;--line:#262a31;--line2:#363b44;
+  --acc:#8ea6ff;--acc-soft:rgba(142,166,255,.12);--onacc:#0a1440;--warn:#f5a54a;--warn-soft:rgba(245,165,74,.08);--pos:#47cd89;--danger:#f97066;
+  --shadow:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 16px 32px -8px rgba(0,0,0,.6),0 4px 8px -4px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c0d10;--card:#15171c;--soft:#1c1f25;--ink:#f2f4f7;--ink2:#cfd4dc;--mut:#98a2b3;--line:#262a31;--line2:#363b44;
+  --acc:#8ea6ff;--acc-soft:rgba(142,166,255,.12);--onacc:#0a1440;--warn:#f5a54a;--warn-soft:rgba(245,165,74,.08);--pos:#47cd89;--danger:#f97066;
+  --shadow:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 16px 32px -8px rgba(0,0,0,.6),0 4px 8px -4px rgba(0,0,0,.4)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
 .wrap{max-width:880px;margin:0 auto;padding:16px}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 h1{font-size:20px;margin:0;flex:1}
@@ -248,37 +257,153 @@ body{overscroll-behavior-y:contain}
   .deck.baixo .tval{font-size:24px}
   .deck.baixo .tag{font-size:11px;padding:1px 6px}
 }
+/* ===== visual profissional ===== */
+.ic{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.ic.sm{width:15px;height:15px;vertical-align:-2px}
+.ic.lg{width:22px;height:22px}
+h1,h2{letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600;color:var(--ink)}
+header{gap:10px 14px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--acc);color:var(--onacc);display:grid;place-items:center;flex:0 0 auto}
+.logo .ic{width:18px;height:18px}
+h1{font-size:17px;font-weight:600;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fatfield{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:0 4px 0 12px;box-shadow:var(--shadow);min-width:220px}
+.fatfield span{font-size:12px;font-weight:500;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.fatfield input{border:0!important;background:none!important;padding:8px 6px!important;box-shadow:none!important}
+.iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+.iconbtn:hover{background:var(--soft)}
+.sdot{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--mut);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 9px 2px 7px;margin:0;vertical-align:middle}
+.sdot[hidden]{display:none!important}
+.sdot i{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.sdot.ok i{background:var(--pos)}.sdot.pend i{background:var(--acc)}.sdot.warn i{background:var(--warn)}.sdot.lock i{background:var(--warn)}
+nav{background:var(--card);border-color:var(--line);border-radius:12px;box-shadow:var(--shadow)}
+nav button{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:500;color:var(--mut);border-radius:8px}
+nav button:hover{color:var(--ink);background:var(--soft)}
+nav button.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+nav button i{display:contents}
+.badge{background:var(--soft);color:var(--ink2);font-weight:600;font-size:11px;line-height:18px;border:1px solid var(--line)}
+nav button.on .badge{background:var(--acc);color:var(--onacc);border-color:transparent}
+.panel{border-color:var(--line);border-radius:12px;box-shadow:var(--shadow)}
+p.hint{color:var(--mut)}
+textarea,input[type=text],input[type=number],input[type=password],select{background:var(--card);border:1px solid var(--line2);border-radius:8px;color:var(--ink);box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+input[type=password]{width:100%;padding:9px 10px;font:inherit}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+::placeholder{color:var(--mut);opacity:.8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:8px;font-weight:500;box-shadow:var(--shadow);transition:background .15s,border-color .15s}
+.btn:hover{background:var(--soft);border-color:var(--line2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn.pri:hover{filter:brightness(1.08);background:var(--acc)}
+.btn.ghost{background:none;box-shadow:none;border-color:transparent;color:var(--ink2)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.danger{color:var(--danger)}
+.btn:active,.choice:active{transform:translateY(1px)}
+.msg{color:var(--acc);font-weight:500}
+.link{background:none;border:0;padding:0;color:var(--acc);font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* deck */
+.tcard{border-color:var(--line);border-radius:16px;box-shadow:var(--shadow-lg)}
+.tdate{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.tdesc{font-weight:600;letter-spacing:-.01em}
+.tval{font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tag{background:var(--soft);border-color:var(--line);color:var(--ink2);border-radius:6px;font-weight:500}
+.tag.sug{background:var(--acc-soft);border-color:transparent;color:var(--acc)}
+.stamp{border-width:2px;border-radius:8px;font-size:14px;letter-spacing:.06em;font-weight:700;background:var(--card)}
+.choice{border:1px solid var(--line2);border-radius:10px;font-weight:500;color:var(--ink);box-shadow:var(--shadow);transition:background .15s,border-color .15s}
+.choice:hover{background:var(--soft)}
+.choice small{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-weight:500}
+.choice.inc{border-style:dashed;color:var(--warn);box-shadow:none}
+.prog{background:var(--line);height:4px}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;height:100%}
+.empty .ic{width:36px;height:36px;color:var(--mut);stroke-width:1.5}
+/* resumo, tabelas */
+.tot div{background:var(--soft);border:1px solid var(--line);border-radius:10px}
+.tot b{font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tot span{color:var(--mut)}
+.person{border-left-width:3px}
+.phead .sum{font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+td{border-top-color:var(--line)}
+.ok{color:var(--pos);font-weight:600}
+.due{color:var(--warn);font-weight:600}
+.pay{background:var(--soft);border-color:var(--line);border-radius:10px}
+.warnbox{border-color:var(--warn);background:var(--warn-soft)}
+.edbtn{color:var(--mut);display:inline-grid;place-items:center}
+.edbtn:hover{color:var(--acc)}
+details.fat{border-color:var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.mini span{background:var(--soft);border-radius:6px}
+/* importar */
+.drop{border:1.5px dashed var(--line2);border-radius:12px;background:var(--soft)}
+.drop:hover,.drop.over{border-color:var(--acc);background:var(--acc-soft)}
+.dico{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-size:0}
+.dico .ic{width:20px;height:20px}
+.dtxt b{font-weight:600}
+.dbtn{border-radius:8px;font-weight:500}
+.drop.foto{border-style:solid;background:var(--card)}
+/* vencimento, cobrar, modais */
+.venc{display:flex;align-items:center;gap:10px;border-color:var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.venc .ic{color:var(--mut)}
+.venc.alerta{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warn-soft)}
+.venc.alerta .ic{color:var(--warn)}
+.enviado{display:inline-flex;align-items:center;gap:4px;font-weight:500;color:var(--pos);background:color-mix(in srgb,var(--pos) 10%,transparent);border-radius:999px;padding:1px 8px}
+code{background:var(--soft);border-color:var(--line)}
+#modal,#qrModal{background:rgba(16,24,40,.5);backdrop-filter:blur(2px)}
+.mbox{border-radius:14px;box-shadow:var(--shadow-lg)}
+.pchip{background:var(--card);border-color:var(--line2);border-radius:10px;box-shadow:var(--shadow)}
+.pchip button{display:inline-grid;place-items:center;padding:2px}
+.pchip button:hover{color:var(--ink)}
+.pchip button.on{color:var(--warn)}
+.pchip button.on .ic{fill:currentColor}
+.cbar .tr{background:var(--soft)}
+.leg{color:var(--ink2)}
+.tip{border-radius:6px;font-weight:500;box-shadow:var(--shadow-lg)}
+.segmented{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.segmented button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mut);padding:7px 12px;border-radius:7px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.segmented button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+@media (max-width:640px){
+  .brand{flex:1 1 auto}
+  .sdot span{display:none}
+  .sdot{padding:5px}
+  .fatfield{flex:1 1 100%;min-width:0;order:3}
+  nav{border-radius:0;box-shadow:0 -1px 0 var(--line);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px)}
+  nav button{flex-direction:column;gap:3px;font-weight:500}
+  nav button:hover{background:none}
+  nav button.on{background:none;color:var(--acc)}
+  nav button .ic{width:22px;height:22px}
+  nav .badge{line-height:16px;font-size:10px;min-width:16px;border:0;background:var(--acc);color:var(--onacc)}
+  .choice small{display:none}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-importar" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-classificar" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-resumo" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol><symbol id="i-cobrar" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol><symbol id="i-historico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-ajustes" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol><symbol id="i-arquivo" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="i-lapis" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></symbol><symbol id="i-desfazer" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></symbol><symbol id="i-enviar" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol><symbol id="i-copiar" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-calendario" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol><symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol><symbol id="i-lua" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-estrela" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol><symbol id="i-cima" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-vazio" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol><symbol id="i-duvida" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol><symbol id="i-cadeado" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-nuvem" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol><symbol id="i-cartao" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol><symbol id="i-refazer" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol></svg>
 <div class="wrap">
   <header>
-    <h1>💳 Organizador do cartão <span id="syncDot" class="sdot" hidden onclick="go('pessoas')"></span></h1>
-    <input id="fatura" type="text" placeholder="Nome da fatura (ex: Dez/2026)" style="max-width:220px">
+    <div class="brand"><span class="logo"><svg class="ic " aria-hidden="true"><use href="#i-cartao"/></svg></span><h1>Organizador do cartão</h1><button id="syncDot" class="sdot" hidden onclick="go('pessoas')"></button></div>
+    <label class="fatfield"><span>Fatura</span><input id="fatura" type="text" placeholder="ex: Dez/2026"></label>
+    <button class="iconbtn" id="btnTema" title="Tema"><svg class="ic " aria-hidden="true"><use href="#i-auto"/></svg></button>
   </header>
   <nav id="tabs">
-    <button data-v="importar" class="on"><i>📥</i><span>Importar</span></button>
-    <button data-v="classificar"><i>🃏</i><span>Classificar</span> <span class="badge" id="bPend">0</span></button>
-    <button data-v="resumo"><i>📊</i><span>Resumo</span></button>
-    <button data-v="cobrar"><i>💬</i><span>Cobrar</span></button>
-    <button data-v="historico"><i>🗂️</i><span>Histórico</span></button>
-    <button data-v="pessoas"><i>⚙️</i><span>Ajustes</span></button>
+    <button data-v="importar" class="on"><svg class="ic " aria-hidden="true"><use href="#i-importar"/></svg><span>Importar</span></button>
+    <button data-v="classificar"><svg class="ic " aria-hidden="true"><use href="#i-classificar"/></svg><span>Classificar</span> <span class="badge" id="bPend">0</span></button>
+    <button data-v="resumo"><svg class="ic " aria-hidden="true"><use href="#i-resumo"/></svg><span>Resumo</span></button>
+    <button data-v="cobrar"><svg class="ic " aria-hidden="true"><use href="#i-cobrar"/></svg><span>Cobrar</span></button>
+    <button data-v="historico"><svg class="ic " aria-hidden="true"><use href="#i-historico"/></svg><span>Histórico</span></button>
+    <button data-v="pessoas"><svg class="ic " aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes</span></button>
   </nav>
 
   <!-- IMPORTAR -->
   <section id="v-importar">
     <div class="panel">
-      <h2>1. Traga o extrato</h2>
+      <h2>Importar extrato</h2>
       <p class="hint">Aceita CSV (Nubank, Inter, C6, etc.), OFX ou texto colado da fatura/app. PDF: abra, selecione tudo, copie e cole aqui.</p>
       <label class="drop" id="drop">
         <input type="file" id="file" accept=".csv,.ofx,.txt,.tsv" multiple>
-        <span class="dico">📄</span>
+        <span class="dico"><svg class="ic " aria-hidden="true"><use href="#i-arquivo"/></svg></span>
         <span class="dtxt"><b id="dropTit">Escolher arquivo do extrato</b><small id="dropSub">CSV, OFX ou TXT · ou arraste para cá</small></span>
         <span class="dbtn">Procurar</span>
       </label>
       <label class="drop foto">
         <input type="file" id="ocrIn" accept="image/*" multiple>
-        <span class="dico">📷</span>
+        <span class="dico"><svg class="ic " aria-hidden="true"><use href="#i-camera"/></svg></span>
         <span class="dtxt"><b>Ler foto ou print da fatura</b><small>O texto aparece abaixo para você conferir</small></span>
       </label>
       <div class="ou"><span>ou cole o texto</span></div>
@@ -295,7 +420,7 @@ body{overscroll-behavior-y:contain}
         <input id="mData" type="text" placeholder="Data (12/11)" style="max-width:110px">
         <input id="mDesc" type="text" placeholder="Descrição">
         <input id="mVal" type="text" placeholder="Valor" style="max-width:120px">
-        <button class="btn" id="btnManual">+</button>
+        <button class="btn" id="btnManual">Adicionar</button>
       </div>
     </div>
   </section>
@@ -307,9 +432,9 @@ body{overscroll-behavior-y:contain}
     <div class="deck" id="deck"></div>
     <div class="choices" id="choices"></div>
     <div class="tools">
-      <button class="btn" id="btnSplit">✎ Dividir / personalizar</button>
+      <button class="btn" id="btnSplit"><svg class="ic " aria-hidden="true"><use href="#i-lapis"/></svg>Dividir / personalizar</button>
       <button class="btn hidden pri" id="btnSplitOk">Confirmar divisão</button>
-      <button class="btn" id="btnUndo">↶ Desfazer</button>
+      <button class="btn" id="btnUndo"><svg class="ic " aria-hidden="true"><use href="#i-desfazer"/></svg>Desfazer</button>
     </div>
     <p class="keys">Arraste → para a sugestão (ou 1ª pessoa) · ← inconclusivo · teclas <b>1–9</b> pessoa · <b>I</b> inconclusivo · <b>D</b> dividir/personalizar · <b>Z</b> desfazer · <b>Enter</b> aceita sugestão</p>
   </section>
@@ -333,12 +458,12 @@ body{overscroll-behavior-y:contain}
   <section id="v-cobrar" class="hidden">
     <div class="vencBox"></div>
     <div class="panel">
-      <h2>💬 Cobranças individuais</h2>
+      <h2>Cobranças individuais</h2>
       <p class="hint">Uma mensagem por pessoa. Confira, edite se quiser e envie.</p>
       <div class="filtros"><select id="cobFat"></select></div>
       <label class="lbl">Recado deste mês <small>(vai para todos desta fatura)</small>
-        <textarea id="cobRecado" rows="2" placeholder="Ex: Esse mês vou receber em dinheiro 💵"></textarea></label>
-      <p class="hint">Dá para usar <code>{nome}</code>, <code>{falta}</code>, <code>{total}</code> e <code>{fatura}</code>. A saudação e o recado fixo de todo mês ficam em ⚙️ Ajustes.</p>
+        <textarea id="cobRecado" rows="2" placeholder="Ex: Esse mês vou receber em dinheiro."></textarea></label>
+      <p class="hint">Dá para usar <code>{nome}</code>, <code>{falta}</code>, <code>{total}</code> e <code>{fatura}</code>. A saudação e o recado fixo de todo mês ficam em Ajustes.</p>
     </div>
     <div id="cobLista"></div>
   </section>
@@ -357,34 +482,34 @@ body{overscroll-behavior-y:contain}
     </div>
     <div class="vencBox"></div>
     <div class="panel">
-      <h2>🔍 Buscar compra</h2>
+      <h2>Buscar compra</h2>
       <input type="text" id="busca" placeholder="Loja, valor ou categoria — em todas as faturas">
       <div id="buscaRes"></div>
     </div>
     <div class="panel">
-      <h2>📈 Gastos por mês</h2>
+      <h2>Gastos por mês</h2>
       <div id="grafMes"></div>
     </div>
     <div class="panel">
-      <h2>🏷️ Por categoria</h2>
+      <h2>Por categoria</h2>
       <div class="filtros"><select id="catFat"></select><select id="catPes"></select></div>
       <div id="grafCat"></div>
     </div>
-    <h2 style="margin:18px 4px 10px">Faturas</h2>
+    <h2 style="margin:22px 2px 10px">Faturas</h2>
     <div id="faturas"></div>
   </section>
 
   <!-- PESSOAS -->
   <section id="v-pessoas" class="hidden">
     <div class="panel">
-      <h2>☁️ Sincronizar entre aparelhos</h2>
+      <h2>Sincronizar entre aparelhos</h2>
       <p class="hint">Use no celular e no computador com os mesmos dados. Tudo é <b>criptografado neste aparelho</b> com uma senha só sua antes de ir para a nuvem: nem o Google nem quem tiver acesso ao banco consegue ler.</p>
       <div id="syncUI"><p class="hint">Carregando…</p></div>
       <div class="msg" id="syncMsg"></div>
     </div>
     <div class="panel">
       <h2>Pessoas</h2>
-      <p class="hint">A ordem define as teclas 1–9. A primeira pessoa recebe o arraste para a direita quando não há sugestão. ★ marca você — seus gastos não entram em cobranças.</p>
+      <p class="hint">A ordem define as teclas 1–9. A primeira pessoa recebe o arraste para a direita quando não há sugestão. A estrela marca você: seus gastos não entram em cobranças.</p>
       <div class="people" id="people"></div>
       <div class="row" style="margin-top:12px">
         <input id="newPerson" type="text" placeholder="Nome (ex: Mãe, Irmã, Vó)">
@@ -403,12 +528,12 @@ body{overscroll-behavior-y:contain}
       </div>
       <h2 style="margin-top:16px">Mensagem automática</h2>
       <div class="cfg">
-        <label>Saudação<input type="text" id="cfgSaudacao" placeholder="Oi, {nome}! 😊"></label>
+        <label>Saudação<input type="text" id="cfgSaudacao" placeholder="Oi, {nome}!"></label>
       </div>
       <label class="lbl">Recado fixo <small>(vai no fim de toda cobrança, todo mês)</small>
-        <textarea id="cfgPadrao" rows="2" placeholder="Ex: Pode me pagar até o dia 10. Obrigado! 💙"></textarea></label>
+        <textarea id="cfgPadrao" rows="2" placeholder="Ex: Pode me pagar até o dia 10."></textarea></label>
       <p class="hint">Use <code>{nome}</code>, <code>{falta}</code>, <code>{total}</code> e <code>{fatura}</code> para preencher sozinho.</p>
-      <div class="row" style="margin-top:10px"><button class="btn" id="btnIcs">📅 Adicionar lembrete mensal ao calendário</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="btnIcs"><svg class="ic " aria-hidden="true"><use href="#i-calendario"/></svg>Adicionar lembrete mensal ao calendário</button></div>
       <div class="msg" id="cfgMsg"></div>
     </div>
     <div class="panel">
@@ -421,7 +546,7 @@ body{overscroll-behavior-y:contain}
 
 <div id="qrModal" class="hidden">
   <div class="mbox" style="text-align:center">
-    <div class="phead"><h2 id="qrTit" style="text-align:left"></h2><button class="btn ghost" id="qrFechar">✕</button></div>
+    <div class="phead"><h2 id="qrTit" style="text-align:left"></h2><button class="btn ghost" id="qrFechar" title="Fechar"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="qrimg" id="qrImg"></div>
     <p class="hint">Abra o app do banco → Pix → Ler QR code, ou use o copia e cola:</p>
     <textarea id="qrPayload" readonly></textarea>
@@ -431,7 +556,7 @@ body{overscroll-behavior-y:contain}
 
 <div id="modal" class="hidden">
   <div class="mbox">
-    <div class="phead"><h2 id="edTitulo"></h2><button class="btn ghost" id="edFechar">✕</button></div>
+    <div class="phead"><h2 id="edTitulo"></h2><button class="btn ghost" id="edFechar" title="Fechar"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <p class="hint" id="edSub"></p>
     <label class="row" style="margin-bottom:10px;gap:8px"><span style="flex:0 0 auto;min-width:0">Categoria</span><select id="edCat"></select></label>
     <div class="edgrid" id="edRows"></div>
@@ -448,6 +573,7 @@ body{overscroll-behavior-y:contain}
 <script src="vendor/qrcode.js"></script>
 <script src="firebase-config.js"></script>
 <script>
+const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const PAL=['#002db5','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#5a6475'];
 
 /* ---------- CATEGORIAS ---------- */
@@ -719,7 +845,7 @@ function renderDeck(){
   deck.innerHTML='';
   if(!ps.length){
     deck.innerHTML=`<div class="tcard" style="cursor:default;align-items:center;justify-content:center;text-align:center;gap:12px">
-      <div style="font-size:40px">${total?'🎉':'📄'}</div>
+      ${ic(total?'ok':'vazio','lg')}
       <div class="tdesc">${total?'Tudo classificado!':'Nenhuma compra ainda'}</div>
       <div class="hint">${total?(incs().length?incs().length+' inconclusivas esperando.':'Veja o Resumo.'):'Importe o extrato primeiro.'}</div>
       <button class="btn pri" onclick="go('${total?'resumo':'importar'}')">${total?'Ver resumo':'Importar'}</button></div>`;
@@ -741,7 +867,7 @@ function cardEl(t,back){
     <div class="tdesc">${esc(t.desc)}</div>
     <div>
       <div class="tval ${t.amount<0?'cred':''}">${brl(t.amount)}</div>
-      <div class="tags"><span class="tag">${CAT_EMOJI[catOf(t)]||'📦'} ${catOf(t)}</span>${t.amount<0?'<span class="tag">crédito/estorno</span>':''}${t.parcela?`<span class="tag">parcela ${t.parcela}</span>`:''}${t.owners==='inc'?'':''}${sug?`<span class="tag sug">sugestão: ${esc(right)} (Enter)</span>`:''}</div>
+      <div class="tags"><span class="tag">${catOf(t)}</span>${t.amount<0?'<span class="tag">crédito/estorno</span>':''}${t.parcela?`<span class="tag">parcela ${t.parcela}</span>`:''}${t.owners==='inc'?'':''}${sug?`<span class="tag sug">sugestão: ${esc(right)} (Enter)</span>`:''}</div>
     </div>`;
   return el;
 }
@@ -762,7 +888,7 @@ function renderChoices(t){
   const sug=sugestao(t)||[];
   c.innerHTML=S.people.map((p,i)=>`<button class="choice ${splitSel.has(p.id)?'sel':''}" data-id="${p.id}" style="border-color:${splitMode&&splitSel.has(p.id)||(!splitMode&&sug.includes(p.id))?p.color:'var(--line)'}">
       <span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}</span>${i<9?` <small>${i+1}</small>`:''}</button>`).join('')+
-    (splitMode?'':`<button class="choice inc" data-id="inc" title="Inconclusivo">🤷 <span class="nm">Inconclusivo</span> <small>I</small></button>`);
+    (splitMode?'':`<button class="choice inc" data-id="inc" title="Inconclusivo">${ic('duvida','sm')}<span class="nm">Inconclusivo</span> <small>I</small></button>`);
   const n=S.people.length+1;
   c.classList.toggle('n-m',n>5&&n<=9);c.classList.toggle('n-l',n>9);
   c.querySelectorAll('.choice').forEach(b=>{const nm=b.querySelector('.nm');if(nm)b.title=nm.textContent});
@@ -932,7 +1058,7 @@ function bindPagamentos(box){
 }
 function selOwner(t){
   const cur=Array.isArray(t.owners)?(t.owners.length>1?'split':t.owners[0]):(t.owners||'pend');
-  return `<button class="edbtn" title="Dividir / adiantado" data-ed="${t.id}">✎</button><select data-tx="${t.id}">${S.people.map(p=>`<option value="${p.id}" ${cur===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+  return `<button class="edbtn" title="Dividir / adiantado" data-ed="${t.id}">${ic('lapis','sm')}</button><select data-tx="${t.id}">${S.people.map(p=>`<option value="${p.id}" ${cur===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
     ${cur==='split'?'<option value="split" selected>dividido</option>':''}<option value="inc" ${cur==='inc'?'selected':''}>inconclusivo</option><option value="pend">↩ voltar ao deck</option></select>`;
 }
 function renderResumo(){
@@ -944,7 +1070,7 @@ function renderResumo(){
     (pe.length?`<div><span>Não classificado</span><b>${brl(peT)}</b><span>${pe.length} no deck</span></div>`:'');
   const box=document.getElementById('porPessoa');
   let html='';
-  if(inc.length)html+=`<div class="panel warnbox"><div class="phead"><h2>🤷 Inconclusivas</h2><span class="sum">${brl(incT)}</span></div>
+  if(inc.length)html+=`<div class="panel warnbox"><div class="phead"><h2>Inconclusivas</h2><span class="sum">${brl(incT)}</span></div>
     <table>${inc.map(t=>`<tr><td class="d">${esc(t.date)}</td><td>${esc(t.desc)}${t.parcela?` <span class="split">${t.parcela}</span>`:''}</td><td class="v">${brl(t.amount)}</td><td class="s">${selOwner(t)}</td></tr>`).join('')}</table></div>`;
   for(const r of Object.values(per)){
     html+=`<div class="panel person" style="border-left-color:${r.p.color}"><div class="phead"><h2>${esc(r.p.name)}</h2><span class="sum">${brl(r.total)}</span>
@@ -1070,8 +1196,8 @@ function renderPessoas(){
   const box=document.getElementById('people');
   box.innerHTML=S.people.map((p,i)=>`<div class="pchip"><span class="dot" style="background:${p.color}"></span>
     <input value="${esc(p.name)}" data-ren="${p.id}">${p.eu?'':`<input class="fone" inputmode="tel" value="${esc(p.fone||'')}" data-fone="${p.id}" placeholder="WhatsApp">`}<small style="color:var(--mut)">${i<9?i+1:''}</small>
-    <button title="${p.eu?'Esta é você (não entra em cobranças)':'Marcar como você'}" data-eu="${p.id}" style="${p.eu?'color:var(--warn)':''}">${p.eu?'★':'☆'}</button>
-    <button title="Subir" data-up="${p.id}">↑</button><button title="Remover" data-del="${p.id}">×</button></div>`).join('');
+    <button title="${p.eu?'Esta é você (não entra em cobranças)':'Marcar como você'}" data-eu="${p.id}" class="${p.eu?'on':''}">${ic('estrela','sm')}</button>
+    <button title="Subir" data-up="${p.id}">${ic('cima','sm')}</button><button title="Remover" data-del="${p.id}">${ic('x','sm')}</button></div>`).join('');
   box.querySelectorAll('[data-ren]').forEach(inp=>inp.onchange=()=>{const p=P(inp.dataset.ren);p.name=inp.value.trim()||p.name;save();render()});
   box.querySelectorAll('[data-fone]').forEach(inp=>inp.onchange=()=>{P(inp.dataset.fone).fone=inp.value.trim();save()});
   box.querySelectorAll('[data-eu]').forEach(b=>b.onclick=()=>{const id=b.dataset.eu;S.people.forEach(p=>p.eu=p.id===id?!p.eu:false);save();render()});
@@ -1114,18 +1240,18 @@ function pixPayload(valor){
 }
 function cobrarBtns(r,fid){
   if(r.p.eu||r.falta<=0.009)return '';
-  return `<button class="btn" data-wa="${fid}|${r.p.id}">💬 Cobrar</button><button class="btn" data-qr="${fid}|${r.p.id}">⌗ Pix</button>`;
+  return `<button class="btn" data-wa="${fid}|${r.p.id}">${ic('cobrar','sm')}Cobrar</button><button class="btn" data-qr="${fid}|${r.p.id}">${ic('qr','sm')}Pix</button>`;
 }
 const preencher=(s,v)=>String(s).replace(/\{(nome|falta|total|fatura)\}/gi,(_,k)=>v[k.toLowerCase()]);
 function mensagem(F,fid,pid){
   const r=calc(F).per[pid];const c=S.cfg||{};
   const v={nome:r.p.name,total:brl(r.total),falta:brl(Math.max(0,r.falta)),fatura:F.fatura||'fatura atual'};
-  const L=[preencher(c.saudacao||'Oi, {nome}! 😊',v),`Segue o resumo do cartão${F.fatura?' — '+F.fatura:''}:`,''];
+  const L=[preencher(c.saudacao||'Oi, {nome}!',v),`Segue o resumo do cartão${F.fatura?' — '+F.fatura:''}:`,''];
   for(const {t,share,adi,com} of r.itens)
     L.push(`• ${t.date?t.date+' ':''}${t.desc}${t.parcela?' ('+t.parcela+')':''}: ${brl(share)}${com.length?` (sua parte de ${brl(t.amount)})`:''}${adi?` — já adiantou ${brl(adi)}`:''}`);
   L.push('',`*Total: ${brl(r.total)}*`);
   if(r.pago>0.009)L.push(`Já pago: ${brl(r.pago)}`);
-  L.push(r.falta>0.009?`*Falta: ${brl(r.falta)}*`:'✅ Está tudo pago. Valeu!');
+  L.push(r.falta>0.009?`*Falta: ${brl(r.falta)}*`:'Está tudo pago. Valeu!');
   const notas=[c.padrao,F.recado,(F.recados||{})[pid]].filter(x=>x&&String(x).trim()).map(x=>preencher(String(x).trim(),v));
   if(notas.length)L.push('',...notas);
   const pix=r.falta>0.009&&!(F.pixOff||{})[pid]&&pixPayload(r.falta);
@@ -1182,9 +1308,9 @@ function renderCobrar(){
       <div class="linha"><input type="text" data-rp="${pid}" value="${esc((F.recados||{})[pid]||'')}" placeholder="Recado só para ${esc(r.p.name)} (ex: vou gerar um boleto)"></div>
       ${q?'':`<div class="linha"><label class="chk"><input type="checkbox" data-px="${pid}" ${(F.pixOff||{})[pid]?'':'checked'}> Incluir Pix copia e cola</label></div>`}
       <textarea class="msgprev" data-msg="${pid}">${esc(mensagem(F,cobFid,pid))}</textarea>
-      <div class="acoes"><button class="btn pri" data-env="${pid}">💬 Enviar no WhatsApp${temFone?'':' *'}</button><button class="btn" data-cp="${pid}">Copiar</button>
-        ${q?'':`<button class="btn" data-qr="${cobFid}|${pid}">⌗ QR Pix</button>`}<button class="btn ghost" data-rf="${pid}" title="Refazer o texto com os dados atuais">↺</button></div>
-      ${temFone?'':`<p class="hint">* Sem número cadastrado: o WhatsApp vai pedir para escolher o contato. Cadastre em ⚙️ Ajustes.</p>`}
+      <div class="acoes"><button class="btn pri" data-env="${pid}">${ic('enviar','sm')}Enviar no WhatsApp${temFone?'':' *'}</button><button class="btn" data-cp="${pid}">${ic('copiar','sm')}Copiar</button>
+        ${q?'':`<button class="btn" data-qr="${cobFid}|${pid}">${ic('qr','sm')}QR Pix</button>`}<button class="btn ghost" data-rf="${pid}" title="Refazer o texto com os dados atuais">${ic('refazer','sm')}</button></div>
+      ${temFone?'':`<p class="hint">* Sem número cadastrado: o WhatsApp vai pedir para escolher o contato. Cadastre em Ajustes.</p>`}
     </div>`}).join('');
   const ajustar=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'};
   lista.querySelectorAll('[data-msg]').forEach(t=>{ajustar(t);t.oninput=()=>ajustar(t)});
@@ -1224,7 +1350,7 @@ function renderVenc(){
   const aberto=devedores().reduce((a,x)=>a+x.falta,0);
   const alerta=pv.dias<=lim&&aberto>0.009;
   const quando=pv.dias===0?'Fatura vence hoje':pv.dias===1?'Fatura vence amanhã':`Fatura vence em ${pv.dias} dias`;
-  const html=`<div class="venc ${alerta?'alerta':''}">📅 <b>${quando}</b> (${pv.v.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})})${aberto>0.009?` · a receber <b>${brl(aberto)}</b>${alerta?' — hora de cobrar!':''}`:' · ninguém devendo ✓'}</div>`;
+  const html=`<div class="venc ${alerta?'alerta':''}">${ic('calendario')}<span><b>${quando}</b> (${pv.v.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})})${aberto>0.009?` · a receber <b>${brl(aberto)}</b>${alerta?' — hora de cobrar!':''}`:' · ninguém devendo'}</span></div>`;
   els.forEach(e=>e.innerHTML=html);
 }
 document.getElementById('btnIcs').onclick=()=>{
@@ -1236,7 +1362,7 @@ document.getElementById('btnIcs').onclick=()=>{
   const f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//organizador-cartao//PT','CALSCALE:GREGORIAN','BEGIN:VEVENT',
     'UID:'+uid()+'@organizador-cartao','DTSTAMP:'+f(new Date()),'DTSTART:'+f(ini),'DTEND:'+f(new Date(ini.getTime()+30*60000)),
-    'RRULE:FREQ=MONTHLY','SUMMARY:💳 Cobrar a fatura do cartão',
+    'RRULE:FREQ=MONTHLY','SUMMARY:Cobrar a fatura do cartão',
     'DESCRIPTION:A fatura vence dia '+d+'. Abra o Organizador do cartão e mande as cobranças.',
     'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Cobrar a fatura do cartão','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lembrete-fatura.ics';a.click();
@@ -1257,7 +1383,7 @@ function renderBusca(){
   const quem=(F,t)=>Array.isArray(t.owners)?t.owners.map(id=>nomeEm(F,id)).join(' + '):t.owners==='inc'?'inconclusivo':'sem dono';
   const tot=out.reduce((a,x)=>a+x.t.amount,0);
   box.innerHTML=out.length?`<p class="hint">${out.length} resultado(s) · ${brl(tot)}</p><table class="res">${out.slice(0,80).map(({F,t})=>
-    `<tr><td class="d">${esc(t.date||'')}</td><td>${esc(t.desc)}<div class="rf">${esc(F.fatura||'fatura atual')} · ${CAT_EMOJI[catOf(t)]||''} ${catOf(t)} · ${esc(quem(F,t))}</div></td><td class="v">${brl(t.amount)}</td></tr>`).join('')}</table>`:'<p class="hint">Nada encontrado.</p>';
+    `<tr><td class="d">${esc(t.date||'')}</td><td>${esc(t.desc)}<div class="rf">${esc(F.fatura||'fatura atual')} · ${catOf(t)} · ${esc(quem(F,t))}</div></td><td class="v">${brl(t.amount)}</td></tr>`).join('')}</table>`:'<p class="hint">Nada encontrado.</p>';
 }
 
 /* ---------- GRÁFICOS ---------- */
@@ -1336,7 +1462,7 @@ function renderGrafCat(){
   if(!rows.length){box.innerHTML='<p class="hint">Nada nesta seleção.</p>';return}
   const mx=rows[0][1];
   box.innerHTML=`<p class="hint">Total: <b>${brl(tot)}</b></p><div class="cbars">${rows.map(([c,v])=>
-    `<div class="cbar" title="${c}: ${brl(v)}"><span class="nm">${CAT_EMOJI[c]||'📦'} ${c}</span><span class="tr"><span class="fl" style="display:block;width:${v/mx*100}%"></span></span><span class="vl">${brl(v)}<small>${Math.round(v/tot*100)}%</small></span></div>`).join('')}</div>`;
+    `<div class="cbar" title="${c}: ${brl(v)}"><span class="nm">${c}</span><span class="tr"><span class="fl" style="display:block;width:${v/mx*100}%"></span></span><span class="vl">${brl(v)}<small>${Math.round(v/tot*100)}%</small></span></div>`).join('')}</div>`;
 }
 document.getElementById('catFat').onchange=renderGrafCat;
 document.getElementById('catPes').onchange=renderGrafCat;
@@ -1363,6 +1489,24 @@ document.getElementById('ocrIn').onchange=async e=>{
   }catch(err){msg.textContent='Não consegui ler a imagem ('+err.message+'). Precisa de internet para usar esta função.'}
   e.target.value='';
 };
+
+/* ---------- TEMA ---------- */
+const TEMAS=[['auto','auto','Tema: automático (segue o aparelho)'],['light','sol','Tema: claro'],['dark','lua','Tema: escuro']];
+function aplicarTema(t){
+  const r=document.documentElement;
+  if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');
+  const [,icone,titulo]=TEMAS.find(x=>x[0]===t)||TEMAS[0];
+  const b=document.getElementById('btnTema');b.innerHTML=ic(icone);b.title=titulo+' — toque para trocar';
+  const escuro=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').setAttribute('content',escuro?'#0c0d10':'#f5f6f8');
+}
+let tema='auto';try{tema=localStorage.getItem('orgcartao-tema')||'auto'}catch(e){}
+aplicarTema(tema);
+document.getElementById('btnTema').onclick=()=>{
+  const i=TEMAS.findIndex(x=>x[0]===tema);tema=TEMAS[(i+1)%TEMAS.length][0];
+  try{localStorage.setItem('orgcartao-tema',tema)}catch(e){}aplicarTema(tema);if(view==='historico')renderHistorico();
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>aplicarTema(tema));
 
 render();
 if(S.txs.length&&pend().length)go('classificar');

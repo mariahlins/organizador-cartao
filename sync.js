@@ -116,6 +116,46 @@ async function desbloquear(senha) {
   }
 }
 
+async function trocarSenha(s1, s2) {
+  if (s1.length < 8) return msg('Use pelo menos 8 caracteres (uma frase é ótimo).', true);
+  if (s1 !== s2) return msg('As senhas não são iguais.', true);
+  setFase('carregando');
+  try {
+    const sal = novoSal();
+    const k = await derivarChave(s1, sal);
+    const antigo = { chave, salt: st.salt, jwk: st.jwk };
+    chave = k; st.salt = sal; st.jwk = await exportarChave(k); st.dirty = true; salvarEstado();
+    await enviar(true);
+    if (st.dirty) { chave = antigo.chave; st.salt = antigo.salt; st.jwk = antigo.jwk; salvarEstado(); msg('Não foi possível trocar agora. Tente de novo com internet.', true); setFase('on'); return; }
+    msg('Senha trocada. Nos outros aparelhos, digite a senha nova.');
+  } catch (e) { mostrarErro(e); setFase('on'); }
+}
+
+// A senha não pode ser recuperada (é o que garante a segurança). O que dá para
+// fazer é recomeçar: apagar o cofre da nuvem e criar outro com os dados deste aparelho.
+async function esqueciSenha() {
+  const local = window.App.get();
+  const temLocal = local.txs.length || local.arquivo.length;
+  const ok = confirm('A senha de criptografia não pode ser recuperada, nem por você, nem por ninguém. É isso que mantém seus dados protegidos.\n\n'
+    + 'Dica: se outro aparelho ainda estiver desbloqueado, use "Trocar senha" nele. Assim nada se perde.\n\n'
+    + 'Ou recomece com uma senha nova usando os dados DESTE aparelho. O que estiver só na nuvem será apagado.'
+    + (temLocal ? '' : '\n\nAtenção: este aparelho não tem compras salvas. Você começaria do zero.')
+    + '\n\nRecomeçar com uma senha nova?');
+  if (!ok) return;
+  setFase('carregando');
+  try {
+    if (unsub) { unsub(); unsub = null; }
+    const h = await fb.getDoc(hdrRef());
+    const n = h.exists() ? h.data().parts : 0;
+    const b = fb.writeBatch(db);
+    for (let i = 0; i < n; i++) b.delete(partRef(i));
+    if (h.exists()) b.delete(hdrRef());
+    await b.commit();
+    chave = null; delete st.jwk; delete st.salt; st.rev = 0; st.dirty = true; salvarEstado();
+    setFase('senha-nova'); msg('Cofre antigo apagado. Crie a nova senha.');
+  } catch (e) { mostrarErro(e); setFase('senha-existente'); }
+}
+
 /* ---------- baixar / enviar ---------- */
 async function baixar(k = chave) {
   const r = await fb.runTransaction(db, async tx => {
@@ -238,12 +278,14 @@ function setFase(f) { fase = f; if (f !== 'erro') erro = ''; desenhar(); }
 function atualizarPonto() {
   const p = el('syncDot'); if (!p) return;
   const m = {
-    off: ['', ''], carregando: ['⟳', 'Conectando…'], enviando: ['⟳', 'Sincronizando…'],
-    on: [st.dirty ? '⟳' : '☁️', st.dirty ? 'Alterações a enviar' : 'Sincronizado'],
-    offline: ['☁️⚠', 'Sem internet — envia quando voltar'], erro: ['⚠', 'Erro na sincronização'],
-    'senha-nova': ['🔒', 'Defina a senha'], 'senha-existente': ['🔒', 'Digite a senha']
-  }[fase] || ['', ''];
-  p.textContent = m[0]; p.title = m[1]; p.hidden = !m[0];
+    carregando: ['pend', 'Conectando…'], enviando: ['pend', 'Sincronizando…'],
+    on: st.dirty ? ['pend', 'Enviando…'] : ['ok', 'Sincronizado'],
+    offline: ['warn', 'Offline'], erro: ['warn', 'Erro no sync'],
+    'senha-nova': ['lock', 'Crie a senha'], 'senha-existente': ['lock', 'Digite a senha'], 'senha-trocar': ['ok', 'Sincronizado']
+  }[fase];
+  if (!m) { p.hidden = true; return; }
+  p.hidden = false; p.className = 'sdot ' + m[0]; p.title = m[1];
+  p.innerHTML = `<i></i><span>${m[1]}</span>`;
 }
 function desenhar() {
   atualizarPonto();
@@ -260,18 +302,27 @@ function desenhar() {
       <div class="row" style="margin-top:10px"><button class="btn pri" id="sCriar">Criar senha e ativar</button><button class="btn ghost" id="sSair">Cancelar</button></div>`;
     el('sCriar').onclick = () => criarSenha(el('sP1').value, el('sP2').value).catch(e => { mostrarErro(e); setFase('senha-nova'); });
     el('sSair').onclick = sair;
+  } else if (fase === 'senha-trocar') {
+    ui.innerHTML = conta + `<p class="hint">Escolha a nova senha de criptografia. Os outros aparelhos vão pedir a senha nova na próxima vez que sincronizarem.</p>
+      <div class="cfg"><label>Nova senha<input type="password" id="sP1" autocomplete="new-password"></label><label>Repita a nova senha<input type="password" id="sP2" autocomplete="new-password"></label></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="sSalvar">Salvar nova senha</button><button class="btn ghost" id="sCanc">Cancelar</button></div>`;
+    el('sSalvar').onclick = () => trocarSenha(el('sP1').value, el('sP2').value);
+    el('sCanc').onclick = () => setFase('on');
   } else if (fase === 'senha-existente') {
     ui.innerHTML = conta + `<p class="hint">Você já tem dados na nuvem. Digite sua <b>senha de criptografia</b> para desbloquear neste aparelho.</p>
       <div class="cfg"><label>Senha<input type="password" id="sP" autocomplete="current-password"></label></div>
-      <div class="row" style="margin-top:10px"><button class="btn pri" id="sDesb">Desbloquear</button><button class="btn ghost" id="sSair">Sair</button></div>`;
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="sDesb">Desbloquear</button><button class="btn ghost" id="sSair">Sair</button></div>
+      <p style="margin-top:12px"><button class="link" id="sEsqueci">Esqueceu a senha?</button></p>`;
+    el('sEsqueci').onclick = esqueciSenha;
     el('sDesb').onclick = () => desbloquear(el('sP').value);
     el('sP').onkeydown = e => { if (e.key === 'Enter') desbloquear(el('sP').value); };
     el('sSair').onclick = sair;
   } else {
-    const status = fase === 'enviando' ? '⟳ Sincronizando…' : fase === 'offline' ? '⚠ Sem internet — as mudanças são enviadas quando a conexão voltar.'
-      : fase === 'erro' ? '⚠ ' + esc(erro) : st.dirty ? '⟳ Alterações aguardando envio' : '✓ Sincronizado' + (ultimoSync ? ' às ' + ultimoSync.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
-    ui.innerHTML = conta + `<p>${status}</p><p class="hint">🔒 Criptografado de ponta a ponta neste aparelho.</p>
-      <div class="row"><button class="btn" id="sAgora">Sincronizar agora</button><button class="btn ghost" id="sSair">Sair</button><button class="btn ghost danger" id="sApagar">Apagar dados da nuvem</button></div>`;
+    const status = fase === 'enviando' ? 'Sincronizando…' : fase === 'offline' ? 'Sem internet. As mudanças são enviadas quando a conexão voltar.'
+      : fase === 'erro' ? esc(erro) : st.dirty ? 'Alterações aguardando envio' : 'Sincronizado' + (ultimoSync ? ' às ' + ultimoSync.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '');
+    ui.innerHTML = conta + `<p>${status}</p><p class="hint">Criptografado de ponta a ponta neste aparelho.</p>
+      <div class="row"><button class="btn" id="sAgora">Sincronizar agora</button><button class="btn" id="sTrocar">Trocar senha</button><button class="btn ghost" id="sSair">Sair</button><button class="btn ghost danger" id="sApagar">Apagar dados da nuvem</button></div>`;
+    el('sTrocar').onclick = () => setFase('senha-trocar');
     el('sAgora').onclick = async () => { try { const r = await baixar(); if (r && r.rev > st.rev && !st.dirty) aplicar(r, false); else await enviar(true); } catch (e) { mostrarErro(e); } };
     el('sSair').onclick = sair;
     el('sApagar').onclick = apagarNuvem;
