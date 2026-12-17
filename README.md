@@ -23,7 +23,7 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
   <tr>
     <td align="center"><img src="docs/classificar.png" width="250" alt="Tela de classificar"><br><sub><b>Classificar</b>: uma compra por vez</sub></td>
     <td align="center"><img src="docs/resumo.png" width="250" alt="Tela de resumo"><br><sub><b>Resumo</b>: total de cada pessoa</sub></td>
-    <td align="center"><img src="docs/historico.png" width="250" alt="Tela de histórico"><br><sub><b>Histórico</b>: quem ainda deve</sub></td>
+    <td align="center"><img src="docs/historico.png" width="250" alt="Tela de histórico"><br><sub><b>Histórico</b>: gráficos e vencimento</sub></td>
   </tr>
 </table>
 <sub>Prints com dados fictícios.</sub>
@@ -41,14 +41,21 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
 | 💸 **Adiantamentos** | A pessoa já te pagou parte de uma compra? Registre e ela some do que ela deve. |
 | ✅ **Controle de pagamento** | Registre pagamentos parciais ou "quitou tudo". Cada pessoa mostra quanto ainda falta. |
 | 🗂️ **Histórico de faturas** | Feche o mês, comece outro. Veja **quem ainda deve somando todas as faturas**. |
-| 📋 **Pronto pro WhatsApp** | Copie a lista de compras de cada pessoa, com total, valor já pago e quanto falta. |
+| 💬 **Cobrança com Pix** | Um toque abre o WhatsApp da pessoa com a lista de compras e o **Pix copia e cola** com o valor exato. Também gera o **QR code**. |
+| 🔁 **Parcelas automáticas** | Disse que a "Magazine 3/10" era da irmã? A 4/10 do mês seguinte já entra atribuída a ela. |
+| 🏷️ **Categorias automáticas** | Mercado, delivery, transporte, saúde, assinaturas… reconhecidas pelo nome da loja (e você pode corrigir). |
+| 📈 **Gráficos** | Gastos por mês e por pessoa, e por categoria, filtrando por fatura e por pessoa. |
+| 🔍 **Busca** | Encontre "aquela compra da Renner" em todas as faturas. |
+| 📅 **Vencimento** | Aviso de quantos dias faltam e quanto falta receber, além de um lembrete mensal para o calendário (.ics). |
+| 📷 **Ler foto ou print** | Tire foto da fatura e o texto é lido no próprio aparelho (OCR). Você confere antes de adicionar. |
 | 📱 **App no celular** | Instala na tela inicial, abre em tela cheia e funciona sem internet. |
 
 ## 🚀 Como usar
 
-1. **Importar**: envie o arquivo do extrato ou cole o texto. Se for PDF, abra, selecione tudo e cole.
+1. **Importar**: envie o arquivo do extrato, tire uma foto/print da fatura ou cole o texto. Se for PDF, abra, selecione tudo e cole.
 2. **Classificar**: passe as compras uma a uma. Ficou na dúvida? Mande para *inconclusivo* e resolva depois.
-3. **Resumo**: confira os totais, ajuste o que precisar (✎) e copie a cobrança de cada pessoa.
+3. **Resumo**: confira os totais, ajuste o que precisar (✎) e toque em **💬 Cobrar** ou **⌗ Pix** para cada pessoa.
+   - Antes, cadastre sua chave Pix e o dia de vencimento em **Pessoas → Pix e vencimento**, e o WhatsApp de cada pessoa.
 4. **Fechar fatura**: no fim do mês, use *Fechar fatura e arquivar*. Pagamentos atrasados continuam no **Histórico**.
 
 ### Atalhos (no computador)
@@ -68,7 +75,7 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
 
 ## 🔒 Privacidade
 
-Não tem servidor nem login, e nada é enviado para lugar nenhum. Tudo fica salvo **no navegador do seu aparelho** (`localStorage`).
+Não tem servidor nem login, e seus dados não são enviados para lugar nenhum. A leitura de foto roda no próprio aparelho, que só baixa o leitor (Tesseract.js) na primeira vez. Tudo fica salvo **no navegador do seu aparelho** (`localStorage`).
 
 > [!IMPORTANT]
 > Por isso, celular e computador **não compartilham dados**, e limpar os dados do navegador apaga tudo.
@@ -89,6 +96,7 @@ python -m http.server
 ```
 ├── index.html            # o app inteiro (HTML + CSS + JS)
 ├── sw.js                 # service worker (offline)
+├── vendor/qrcode.js      # gerador de QR code (qrcode-generator, MIT)
 ├── manifest.webmanifest  # dados do app instalável
 ├── icon-*.png            # ícones
 └── docs/                 # prints do README
