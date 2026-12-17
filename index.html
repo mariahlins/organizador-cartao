@@ -258,6 +258,26 @@ body{overscroll-behavior-y:contain}
   .deck.baixo .tag{font-size:11px;padding:1px 6px}
 }
 /* ===== visual profissional ===== */
+.hero{padding:20px}
+#impMsg:empty,.badge:empty{display:none}
+#impMsg{margin-top:10px}
+.hero h2{font-size:18px;margin-bottom:4px}
+.drop.big{flex-direction:column;justify-content:center;text-align:center;gap:10px;padding:34px 16px;min-height:170px}
+.drop.big .dico{width:48px;height:48px;border-radius:12px}
+.drop.big .dico .ic{width:24px;height:24px}
+.drop.big .dtxt{align-items:center;flex:0 0 auto;max-width:100%}
+.drop.big .dtxt b{font-size:16px;color:var(--acc)}
+.outras{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.outras>span{font-size:12px;color:var(--mut);font-weight:500;margin-right:4px}
+.btn.sm{padding:6px 10px;font-size:13px;gap:6px;box-shadow:none;cursor:pointer}
+.btn.sm.on{background:var(--acc-soft);border-color:transparent;color:var(--acc)}
+.aba{margin-top:12px}
+.aba textarea{min-height:120px}
+.atual{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow);font-size:14px}
+.atual:empty{display:none}
+.atual .info{flex:1;min-width:0;color:var(--ink2)}
+.atual .info b{color:var(--ink)}
+.atual .info small{display:block;color:var(--mut);font-size:12px}
 .ic{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 .ic.sm{width:15px;height:15px;vertical-align:-2px}
 .ic.lg{width:22px;height:22px}
@@ -392,37 +412,35 @@ code{background:var(--soft);border-color:var(--line)}
 
   <!-- IMPORTAR -->
   <section id="v-importar">
-    <div class="panel">
-      <h2>Importar extrato</h2>
-      <p class="hint">Aceita CSV (Nubank, Inter, C6, etc.), OFX ou texto colado da fatura/app. PDF: abra, selecione tudo, copie e cole aqui.</p>
-      <label class="drop" id="drop">
+    <div class="panel hero">
+      <h2>Importar fatura</h2>
+      <p class="hint">Exporte a fatura no app do banco (CSV ou OFX) e envie o arquivo aqui.</p>
+      <label class="drop big" id="drop">
         <input type="file" id="file" accept=".csv,.ofx,.txt,.tsv" multiple>
         <span class="dico"><svg class="ic " aria-hidden="true"><use href="#i-arquivo"/></svg></span>
-        <span class="dtxt"><b id="dropTit">Escolher arquivo do extrato</b><small id="dropSub">CSV, OFX ou TXT · ou arraste para cá</small></span>
-        <span class="dbtn">Procurar</span>
+        <span class="dtxt"><b id="dropTit">Escolher arquivo da fatura</b><small id="dropSub">ou arraste para cá · CSV, OFX ou TXT</small></span>
       </label>
-      <label class="drop foto">
-        <input type="file" id="ocrIn" accept="image/*" multiple>
-        <span class="dico"><svg class="ic " aria-hidden="true"><use href="#i-camera"/></svg></span>
-        <span class="dtxt"><b>Ler foto ou print da fatura</b><small>O texto aparece abaixo para você conferir</small></span>
-      </label>
-      <div class="ou"><span>ou cole o texto</span></div>
-      <textarea id="paste" placeholder="Cole aqui. Ex:&#10;12/11  IFOOD *RESTAURANTE        45,90&#10;13/11  FARMACIA PAGUE MENOS     R$ 32,10&#10;14/11  MAGAZINE LUIZA  03/10   R$ 120,00"></textarea>
-      <div class="row" style="margin-top:10px">
-        <button class="btn pri" id="btnImport">Adicionar compras</button>
-        <button class="btn ghost" id="btnNova">Fechar fatura e arquivar</button>
-      </div>
       <div class="msg" id="impMsg"></div>
-    </div>
-    <div class="panel">
-      <h2>Adicionar compra manual</h2>
-      <div class="row">
-        <input id="mData" type="text" placeholder="Data (12/11)" style="max-width:110px">
-        <input id="mDesc" type="text" placeholder="Descrição">
-        <input id="mVal" type="text" placeholder="Valor" style="max-width:120px">
-        <button class="btn" id="btnManual">Adicionar</button>
+      <div class="outras">
+        <span>Outras formas</span>
+        <label class="btn sm" title="Ler foto ou print da fatura"><input type="file" id="ocrIn" accept="image/*" multiple class="hidden"><svg class="ic sm" aria-hidden="true"><use href="#i-camera"/></svg>Foto ou print</label>
+        <button class="btn sm" data-abre="abColar"><svg class="ic sm" aria-hidden="true"><use href="#i-arquivo"/></svg>Colar texto</button>
+        <button class="btn sm" data-abre="abManual"><svg class="ic sm" aria-hidden="true"><use href="#i-lapis"/></svg>Manual</button>
+      </div>
+      <div class="aba hidden" id="abColar">
+        <textarea id="paste" placeholder="Cole aqui o texto da fatura (PDF, app ou site do banco). Ex:&#10;12/11  IFOOD *RESTAURANTE        45,90&#10;13/11  FARMACIA PAGUE MENOS     R$ 32,10"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn pri" id="btnImport">Adicionar compras</button></div>
+      </div>
+      <div class="aba hidden" id="abManual">
+        <div class="row">
+          <input id="mData" type="text" placeholder="Data (12/11)" style="max-width:110px">
+          <input id="mDesc" type="text" placeholder="Descrição">
+          <input id="mVal" type="text" inputmode="decimal" placeholder="Valor" style="max-width:120px">
+          <button class="btn" id="btnManual">Adicionar</button>
+        </div>
       </div>
     </div>
+    <div class="atual" id="faturaAtual"></div>
   </section>
 
   <!-- CLASSIFICAR -->
@@ -770,7 +788,8 @@ function go(v){
   render();
 }
 function render(){
-  document.getElementById('bPend').textContent=pend().length;
+  renderAtual();
+  document.getElementById('bPend').textContent=pend().length||'';
   if(view==='classificar')renderDeck();
   if(view==='resumo')renderResumo();
   if(view==='pessoas')renderPessoas();
@@ -789,30 +808,42 @@ async function lerArquivo(f){
   if(txt.includes('�'))txt=new TextDecoder('windows-1252').decode(buf);
   return txt;
 }
-document.getElementById('btnImport').onclick=async()=>{
+function relatar(tot){
   const msg=document.getElementById('impMsg');
-  let tot={add:0,ign:0,dup:0,auto:0};
-  const files=[...document.getElementById('file').files];
-  for(const f of files){const r=ingest(parseQualquer(await lerArquivo(f)),f.name);for(const k in tot)tot[k]+=r[k]}
-  const txt=document.getElementById('paste').value;
-  if(txt.trim()){const r=ingest(parseQualquer(txt),'colado');for(const k in tot)tot[k]+=r[k]}
-  if(!files.length&&!txt.trim()){msg.textContent='Escolha um arquivo ou cole o texto.';return}
-  msg.textContent=`✓ ${tot.add} compras adicionadas`+(tot.auto?` · ${tot.auto} parcelas já atribuídas sozinhas`:'')+(tot.ign?` · ${tot.ign} pagamentos/totais ignorados`:'')+(tot.dup?` · ${tot.dup} repetidas puladas`:'')+(tot.add?' → vá para Classificar':' · nada reconhecido; confira o formato');
-  document.getElementById('paste').value='';document.getElementById('file').value='';mostrarArquivos();
+  msg.textContent=`${tot.add} compras adicionadas`+(tot.auto?` · ${tot.auto} parcelas já atribuídas sozinhas`:'')+(tot.ign?` · ${tot.ign} pagamentos/totais ignorados`:'')+(tot.dup?` · ${tot.dup} repetidas puladas`:'')+(tot.add?'':' · nada reconhecido; confira o formato');
   render();
-  if(tot.add)setTimeout(()=>go('classificar'),700);
+  if(tot.add)setTimeout(()=>go('classificar'),900);
+}
+async function importarArquivos(files){
+  if(!files.length)return;
+  const tot={add:0,ign:0,dup:0,auto:0};
+  document.getElementById('impMsg').textContent='Lendo…';
+  for(const f of files){const r=ingest(parseQualquer(await lerArquivo(f)),f.name);for(const k in tot)tot[k]+=r[k]}
+  document.getElementById('file').value='';relatar(tot);
+}
+document.getElementById('btnImport').onclick=()=>{
+  const ta=document.getElementById('paste'),txt=ta.value;
+  if(!txt.trim()){document.getElementById('impMsg').textContent='Cole o texto da fatura primeiro.';return}
+  const r=ingest(parseQualquer(txt),'colado');ta.value='';relatar(r);
 };
 const fileIn=document.getElementById('file'),drop=document.getElementById('drop');
-function mostrarArquivos(){
-  const fs=[...fileIn.files];
-  drop.classList.toggle('tem',fs.length>0);
-  document.getElementById('dropTit').textContent=fs.length?(fs.length===1?fs[0].name:fs.length+' arquivos selecionados'):'Escolher arquivo do extrato';
-  document.getElementById('dropSub').textContent=fs.length?'Toque em "Adicionar compras" para ler · ou troque o arquivo':'CSV, OFX ou TXT · ou arraste para cá';
-}
-fileIn.onchange=mostrarArquivos;
+fileIn.onchange=()=>importarArquivos([...fileIn.files]);
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length){try{fileIn.files=e.dataTransfer.files}catch(err){}mostrarArquivos()}});
+drop.addEventListener('drop',e=>importarArquivos([...e.dataTransfer.files]));
+function abrirAba(id,forcar){
+  document.querySelectorAll('#v-importar .aba').forEach(a=>{const on=a.id===id&&(forcar||a.classList.contains('hidden'));a.classList.toggle('hidden',!on)});
+  document.querySelectorAll('[data-abre]').forEach(b=>b.classList.toggle('on',!document.getElementById(b.dataset.abre).classList.contains('hidden')));
+}
+document.querySelectorAll('[data-abre]').forEach(b=>b.onclick=()=>abrirAba(b.dataset.abre));
+function renderAtual(){
+  const el=document.getElementById('faturaAtual');
+  if(!S.txs.length){el.innerHTML='';return}
+  const tot=S.txs.reduce((s,t)=>s+t.amount,0),n=pend().length;
+  el.innerHTML=`<div class="info"><b>${esc(S.fatura||'Fatura atual')}</b> · ${S.txs.length} compras · ${brl(tot)}<small>${n?n+' para classificar':'Tudo classificado'}</small></div>
+    ${n?`<button class="btn sm pri" onclick="go('classificar')">Classificar</button>`:''}<button class="btn sm" id="btnNova">Fechar e arquivar</button>`;
+  document.getElementById('btnNova').onclick=fecharFatura;
+}
 function arquivarAtual(){
   if(!S.txs.length)return false;
   S.arquivo.unshift({id:uid(),fatura:S.fatura||('Fatura de '+new Date().toLocaleDateString('pt-BR',{month:'short',year:'numeric'})),
@@ -820,17 +851,17 @@ function arquivarAtual(){
     recado:S.recado||'',recados:S.recados||{},enviados:S.enviados||{},pixOff:S.pixOff||{}});
   S.txs=[];S.hist=[];S.pagos={};S.recado='';S.recados={};S.enviados={};S.pixOff={};S.fatura='';fat.value='';save();return true;
 }
-document.getElementById('btnNova').onclick=()=>{
+function fecharFatura(){
   const m=document.getElementById('impMsg');
   if(!S.txs.length){m.textContent='Não há compras na fatura atual.';return}
   const n=pend().length,i=incs().length;
   if(!confirm(`Fechar "${S.fatura||'fatura atual'}" e mover para o Histórico?`+(n||i?`\n\nAtenção: ${n} sem classificar e ${i} inconclusivas. Você poderá reabrir depois.`:'')))return;
-  arquivarAtual();render();m.textContent='✓ Fatura arquivada. Pronto para a próxima — pagamentos continuam no Histórico.';
-};
+  arquivarAtual();render();m.textContent='Fatura arquivada. Pronto para a próxima; pagamentos continuam no Histórico.';
+}
 document.getElementById('btnManual').onclick=()=>{
   const d=document.getElementById('mData'),de=document.getElementById('mDesc'),v=document.getElementById('mVal');
   const r=ingest([{date:parseData(d.value)||'',desc:de.value,amount:parseValor(v.value)}],'manual');
-  document.getElementById('impMsg').textContent=r.add?'✓ Compra adicionada.':'Preencha descrição e valor.';
+  document.getElementById('impMsg').textContent=r.add?'Compra adicionada.':'Preencha descrição e valor.';
   if(r.add){de.value='';v.value=''}
   render();
 };
@@ -1484,8 +1515,8 @@ document.getElementById('ocrIn').onchange=async e=>{
       txt+=r.data.text+'\n';
     }
     const ta=document.getElementById('paste');ta.value=(ta.value.trim()?ta.value+'\n':'')+txt.trim();
-    msg.textContent=`✓ ${parseTexto(txt).length} compras reconhecidas na imagem. Confira o texto abaixo (corrija se precisar) e toque em "Adicionar compras".`;
-    ta.scrollIntoView({behavior:'smooth',block:'center'});
+    msg.textContent=`${parseTexto(txt).length} compras reconhecidas na imagem. Confira o texto (corrija se precisar) e toque em "Adicionar compras".`;
+    abrirAba('abColar',true);ta.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(err){msg.textContent='Não consegui ler a imagem ('+err.message+'). Precisa de internet para usar esta função.'}
   e.target.value='';
 };
