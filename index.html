@@ -122,6 +122,11 @@ details.fat summary b{flex:1;font-size:16px}
 .ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
 nav button i{font-style:normal;margin-right:4px}
 .sdot{font-size:14px;margin-left:6px;cursor:pointer;vertical-align:middle}
+.choice{min-width:0}
+.choice .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.choices.n-m{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.choices.n-l{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.choices.n-l .choice{padding:8px 6px;font-size:13px;border-width:1.5px}
 .lbl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);margin-top:6px}
 .lbl small{font-size:12px}
 .lbl textarea{min-height:0;font-family:inherit;font-size:15px;color:var(--ink)}
@@ -225,6 +230,24 @@ body{overscroll-behavior-y:contain}
   .cbar .nm{grid-area:n}.cbar .vl{grid-area:v}.cbar .tr{grid-area:b}
 }
 @media (max-width:520px){.tdesc{font-size:19px}.tval{font-size:30px}}
+@media (max-width:640px){
+  #v-classificar.fit{display:flex;flex-direction:column}
+  #v-classificar.fit>*{flex-shrink:0}
+  #v-classificar.fit .prog{width:100%;max-width:440px;margin-left:auto;margin-right:auto}
+  #v-classificar.fit .deck{flex:1 1 auto;height:auto;min-height:170px;max-height:440px;width:100%}
+  #v-classificar.fit .choices{flex:0 1 auto;min-height:56px;overflow-y:auto;width:100%;padding:2px;align-content:start}
+  #v-classificar.fit .tools{margin-top:8px}
+  #v-classificar.fit .tools .btn{padding:9px}
+  .choices.n-m{grid-template-columns:repeat(3,1fr);gap:6px}
+  .choices.n-m .choice{padding:10px 6px;font-size:14px;min-height:44px}
+  .choices.n-l{grid-template-columns:repeat(3,1fr);gap:6px}
+  .choices.n-l .choice{padding:7px 5px;font-size:13px;min-height:38px;gap:4px}
+  .choices.n-l .dot{width:8px;height:8px}
+  .deck.baixo .tcard{padding:14px 16px}
+  .deck.baixo .tdesc{font-size:16px}
+  .deck.baixo .tval{font-size:24px}
+  .deck.baixo .tag{font-size:11px;padding:1px 6px}
+}
 </style>
 </head>
 <body>
@@ -706,6 +729,7 @@ function renderDeck(){
   if(ps[1])deck.appendChild(cardEl(ps[1],true));
   const top=cardEl(ps[0],false);deck.appendChild(top);bindDrag(top,ps[0]);
   renderChoices(ps[0]);
+  ajustarDeck();
 }
 function cardEl(t,back){
   const el=document.createElement('div');el.className='tcard'+(back?' back':'');
@@ -721,12 +745,27 @@ function cardEl(t,back){
     </div>`;
   return el;
 }
+/* deck do tamanho da tela: o cartão encolhe e os botões ganham rolagem própria
+   quando há muitas pessoas, para nada passar do fim da tela */
+function ajustarDeck(){
+  const sec=document.getElementById('v-classificar');
+  if(innerWidth>640||sec.classList.contains('hidden')){sec.classList.remove('fit');sec.style.height='';deck.classList.remove('baixo');return}
+  sec.classList.add('fit');if(scrollY>0)scrollTo(0,0);
+  const nav=document.getElementById('tabs').getBoundingClientRect().height;
+  const h=innerHeight-sec.getBoundingClientRect().top-nav-10;
+  sec.style.height=Math.max(360,h)+'px';
+  requestAnimationFrame(()=>deck.classList.toggle('baixo',deck.clientHeight<250));
+}
+addEventListener('resize',()=>{if(view==='classificar')ajustarDeck()});
 function renderChoices(t){
   const c=document.getElementById('choices');
   const sug=sugestao(t)||[];
   c.innerHTML=S.people.map((p,i)=>`<button class="choice ${splitSel.has(p.id)?'sel':''}" data-id="${p.id}" style="border-color:${splitMode&&splitSel.has(p.id)||(!splitMode&&sug.includes(p.id))?p.color:'var(--line)'}">
-      <span class="dot" style="background:${p.color}"></span>${esc(p.name)}${i<9?` <small>${i+1}</small>`:''}</button>`).join('')+
-    (splitMode?'':`<button class="choice inc" data-id="inc">🤷 Inconclusivo <small>I</small></button>`);
+      <span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}</span>${i<9?` <small>${i+1}</small>`:''}</button>`).join('')+
+    (splitMode?'':`<button class="choice inc" data-id="inc" title="Inconclusivo">🤷 <span class="nm">Inconclusivo</span> <small>I</small></button>`);
+  const n=S.people.length+1;
+  c.classList.toggle('n-m',n>5&&n<=9);c.classList.toggle('n-l',n>9);
+  c.querySelectorAll('.choice').forEach(b=>{const nm=b.querySelector('.nm');if(nm)b.title=nm.textContent});
   c.querySelectorAll('.choice').forEach(b=>b.onclick=()=>escolher(b.dataset.id));
   document.getElementById('btnSplitOk').classList.toggle('hidden',!splitMode);
 }
