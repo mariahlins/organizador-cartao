@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Regras do banco. O repositório é público, então a segurança NÃO depende de
+// esconder a configuração do Firebase, e sim destas regras:
+//  - só quem está logado acessa, e cada conta só enxerga users/{seu uid};
+//  - os documentos só aceitam os campos esperados e têm limite de tamanho;
+//  - o conteúdo já chega cifrado (AES-GCM) — mesmo o dono do projeto não lê.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function dono(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow get, delete: if dono(uid);
+      allow list: if false;
+      allow create, update: if dono(uid)
+        && request.resource.data.keys().hasOnly(['v', 'salt', 'iv', 'z', 'parts', 'rev', 'at', 'dev'])
+        && request.resource.data.v == 1
+        && request.resource.data.salt is string && request.resource.data.salt.size() <= 64
+        && request.resource.data.iv is string && request.resource.data.iv.size() <= 32
+        && request.resource.data.z is bool
+        && request.resource.data.parts is int && request.resource.data.parts >= 1 && request.resource.data.parts <= 20
+        && request.resource.data.rev is int
+        && request.resource.data.at == request.time
+        && request.resource.data.dev is string && request.resource.data.dev.size() <= 32;
+
+      match /parts/{part} {
+        allow get, delete: if dono(uid);
+        allow list: if false;
+        allow create, update: if dono(uid)
+          && part.matches('^([0-9]|1[0-9])$')
+          && request.resource.data.keys().hasOnly(['d'])
+          && request.resource.data.d is string
+          && request.resource.data.d.size() <= 950000;
+      }
+    }
+
+    // todo o resto é proibido
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

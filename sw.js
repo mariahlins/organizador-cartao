@@ -1,7 +1,7 @@
 // Service worker: deixa o app funcionando offline.
 // Estratégia: rede primeiro (pega versão nova quando há internet), cache como reserva.
-const CACHE = 'orgcartao-v4';
-const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './vendor/qrcode.js'];
+const CACHE = 'orgcartao-v5';
+const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './vendor/qrcode.js', './firebase-config.js', './sync.js', './cripto.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

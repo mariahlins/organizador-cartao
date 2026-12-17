@@ -10,7 +10,7 @@
 
 ![HTML](https://img.shields.io/badge/HTML_+_JS_puro-sem_dependências-002db5?style=flat-square)
 ![PWA](https://img.shields.io/badge/PWA-instalável_e_offline-002db5?style=flat-square)
-![Privacidade](https://img.shields.io/badge/dados-só_no_seu_aparelho-2f855a?style=flat-square)
+![Privacidade](https://img.shields.io/badge/sync-criptografado_de_ponta_a_ponta-2f855a?style=flat-square)
 
 </div>
 
@@ -48,6 +48,7 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
 | 🔍 **Busca** | Encontre "aquela compra da Renner" em todas as faturas. |
 | 📅 **Vencimento** | Aviso de quantos dias faltam e quanto falta receber, além de um lembrete mensal para o calendário (.ics). |
 | 📷 **Ler foto ou print** | Tire foto da fatura e o texto é lido no próprio aparelho (OCR). Você confere antes de adicionar. |
+| ☁️ **Sincronização opcional** | Celular e computador com os mesmos dados, em tempo real. Login com Google e **criptografia de ponta a ponta** com senha sua. |
 | 📱 **App no celular** | Instala na tela inicial, abre em tela cheia e funciona sem internet. |
 
 ## 🚀 Como usar
@@ -55,7 +56,7 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
 1. **Importar**: envie o arquivo do extrato, tire uma foto/print da fatura ou cole o texto. Se for PDF, abra, selecione tudo e cole.
 2. **Classificar**: passe as compras uma a uma. Ficou na dúvida? Mande para *inconclusivo* e resolva depois.
 3. **Resumo**: confira os totais, ajuste o que precisar (✎) e toque em **💬 Cobrar** ou **⌗ Pix** para cada pessoa.
-   - Antes, cadastre sua chave Pix e o dia de vencimento em **Pessoas → Pix e vencimento**, e o WhatsApp de cada pessoa.
+   - Antes, cadastre sua chave Pix e o dia de vencimento em **Ajustes → Pix e vencimento**, e o WhatsApp de cada pessoa.
 4. **Fechar fatura**: no fim do mês, use *Fechar fatura e arquivar*. Pagamentos atrasados continuam no **Histórico**.
 
 ### Atalhos (no computador)
@@ -73,13 +74,32 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
 - **Android (Chrome):** abra o app → menu ⋮ → **Adicionar à tela inicial**
 - **iPhone (Safari):** abra o app → Compartilhar → **Adicionar à Tela de Início**
 
-## 🔒 Privacidade
+## 🔒 Privacidade e segurança
 
-Não tem servidor nem login, e seus dados não são enviados para lugar nenhum. A leitura de foto roda no próprio aparelho, que só baixa o leitor (Tesseract.js) na primeira vez. Tudo fica salvo **no navegador do seu aparelho** (`localStorage`).
+Por padrão não tem login e nada sai do aparelho: tudo fica no navegador (`localStorage`). A leitura de foto também roda no próprio aparelho, que só baixa o leitor (Tesseract.js) na primeira vez.
 
-> [!IMPORTANT]
-> Por isso, celular e computador **não compartilham dados**, e limpar os dados do navegador apaga tudo.
-> Use **Histórico → Baixar backup (.json)** de vez em quando e **Restaurar backup** para levar os dados de um aparelho para outro.
+### Sincronização (opcional)
+
+Em **Ajustes → Sincronizar entre aparelhos** você entra com o Google e cria uma **senha de criptografia**.
+
+```
+seus dados ─► gzip ─► AES-GCM 256 ─► Firestore
+                         ▲
+   senha ─► PBKDF2-SHA256 (600 mil iterações, sal aleatório)
+```
+
+- A senha **nunca sai do aparelho**. A nuvem só recebe sal, IV e texto cifrado. Nem o Google nem quem administra o banco consegue ler seus gastos.
+- O texto cifrado fica amarrado à sua conta (o `uid` entra como dado autenticado do AES-GCM).
+- As [regras do Firestore](firestore.rules) deixam cada conta ler e escrever **só** em `users/{seu uid}`, aceitam apenas os campos esperados e limitam o tamanho. Todo o resto é negado.
+- As mudanças chegam aos outros aparelhos em tempo real. Se dois aparelhos mudarem offline ao mesmo tempo, o app pergunta qual versão manter e guarda a outra como cópia.
+
+> [!WARNING]
+> **Se você esquecer a senha de criptografia, os dados da nuvem não podem ser recuperados.** Os dados que já estão em cada aparelho continuam lá.
+
+> [!NOTE]
+> **Sobre o repositório ser público:** o arquivo [`firebase-config.js`](firebase-config.js) não é segredo, porque todo app web do Firebase expõe esses valores no navegador. A proteção vem das regras de acesso e da criptografia, não de esconder a configuração.
+
+Sem sincronizar, use **Histórico → Baixar backup (.json)** de vez em quando: limpar os dados do navegador apaga tudo.
 
 ## 🛠️ Rodando localmente
 
@@ -96,6 +116,10 @@ python -m http.server
 ```
 ├── index.html            # o app inteiro (HTML + CSS + JS)
 ├── sw.js                 # service worker (offline)
+├── sync.js               # login Google + sincronização Firestore
+├── cripto.js             # criptografia (PBKDF2 + AES-GCM)
+├── firebase-config.js    # configuração pública do Firebase
+├── firestore.rules       # regras de acesso do banco
 ├── vendor/qrcode.js      # gerador de QR code (qrcode-generator, MIT)
 ├── manifest.webmanifest  # dados do app instalável
 ├── icon-*.png            # ícones

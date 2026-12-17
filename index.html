@@ -121,6 +121,7 @@ details.fat summary b{flex:1;font-size:16px}
 .ou{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin:14px 0 8px}
 .ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
 nav button i{font-style:normal;margin-right:4px}
+.sdot{font-size:14px;margin-left:6px;cursor:pointer;vertical-align:middle}
 .drop.foto{margin-top:8px;padding:12px 16px;border-style:solid}
 .drop.foto .dico{font-size:22px}
 .cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
@@ -217,7 +218,7 @@ body{overscroll-behavior-y:contain}
 <body>
 <div class="wrap">
   <header>
-    <h1>💳 Organizador do cartão</h1>
+    <h1>💳 Organizador do cartão <span id="syncDot" class="sdot" hidden onclick="go('pessoas')"></span></h1>
     <input id="fatura" type="text" placeholder="Nome da fatura (ex: Dez/2026)" style="max-width:220px">
   </header>
   <nav id="tabs">
@@ -225,7 +226,7 @@ body{overscroll-behavior-y:contain}
     <button data-v="classificar"><i>🃏</i><span>Classificar</span> <span class="badge" id="bPend">0</span></button>
     <button data-v="resumo"><i>📊</i><span>Resumo</span></button>
     <button data-v="historico"><i>🗂️</i><span>Histórico</span></button>
-    <button data-v="pessoas"><i>👥</i><span>Pessoas</span></button>
+    <button data-v="pessoas"><i>⚙️</i><span>Ajustes</span></button>
   </nav>
 
   <!-- IMPORTAR -->
@@ -326,6 +327,12 @@ body{overscroll-behavior-y:contain}
   <!-- PESSOAS -->
   <section id="v-pessoas" class="hidden">
     <div class="panel">
+      <h2>☁️ Sincronizar entre aparelhos</h2>
+      <p class="hint">Use no celular e no computador com os mesmos dados. Tudo é <b>criptografado neste aparelho</b> com uma senha só sua antes de ir para a nuvem: nem o Google nem quem tiver acesso ao banco consegue ler.</p>
+      <div id="syncUI"><p class="hint">Carregando…</p></div>
+      <div class="msg" id="syncMsg"></div>
+    </div>
+    <div class="panel">
       <h2>Pessoas</h2>
       <p class="hint">A ordem define as teclas 1–9. A primeira pessoa recebe o arraste para a direita quando não há sugestão. ★ marca você — seus gastos não entram em cobranças.</p>
       <div class="people" id="people"></div>
@@ -336,7 +343,7 @@ body{overscroll-behavior-y:contain}
     </div>
     <div class="panel">
       <h2>Pix e vencimento</h2>
-      <p class="hint">Gera o Pix copia e cola e o QR code nas cobranças. Fica salvo só neste aparelho.</p>
+      <p class="hint">Gera o Pix copia e cola e o QR code nas cobranças. Fica salvo junto com seus dados (criptografado, se você sincronizar).</p>
       <div class="cfg">
         <label>Chave Pix<input type="text" id="cfgChave" placeholder="CPF, e-mail, +55 telefone ou aleatória"></label>
         <label>Seu nome<input type="text" id="cfgNome" placeholder="Nome do titular"></label>
@@ -382,6 +389,7 @@ body{overscroll-behavior-y:contain}
 </div>
 
 <script src="vendor/qrcode.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 const PAL=['#002db5','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647','#5a6475'];
 
@@ -420,7 +428,14 @@ function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.people))return Object.assign({txs:[],memory:{},fatura:'',hist:[],pagos:{},arquivo:[],parcelas:{},catMem:{},cfg:{}},s)}catch(e){}
   return{people:[{id:uid(),name:'Eu',color:PAL[0],eu:true}],txs:[],memory:{},fatura:'',hist:[],pagos:{},arquivo:[],parcelas:{},catMem:{},cfg:{}};
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let aplicandoRemoto=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!aplicandoRemoto&&window.Sync)window.Sync.alterado()}
+// usado pelo sync.js
+window.App={
+  get:()=>S,
+  set:(s)=>{aplicandoRemoto=true;try{S=Object.assign({txs:[],memory:{},fatura:'',hist:[],pagos:{},arquivo:[],parcelas:{},catMem:{},cfg:{}},s);save();
+    document.getElementById('fatura').value=S.fatura||'';for(const[id,k] of Object.entries(CFG)){const e=document.getElementById(id);if(e)e.value=S.cfg[k]??''}render()}finally{aplicandoRemoto=false}}
+};
 
 /* ---------- PARSERS ---------- */
 const MES={jan:1,fev:2,feb:2,mar:3,abr:4,apr:4,mai:5,may:5,jun:6,jul:7,ago:8,aug:8,set:9,sep:9,out:10,oct:10,nov:11,dez:12,dec:12};
@@ -1042,7 +1057,7 @@ function bindCobrar(box){
   box.querySelectorAll('[data-qr]').forEach(b=>b.onclick=e=>{
     e.preventDefault();const[fid,pid]=b.dataset.qr.split('|');const F=faturaPorId(fid);const r=calc(F).per[pid];
     const pix=pixPayload(r.falta);
-    if(!pix){alert('Cadastre sua chave Pix primeiro (aba Pessoas → Pix e vencimento).');go('pessoas');setTimeout(()=>document.getElementById('cfgChave').focus(),100);return}
+    if(!pix){alert('Cadastre sua chave Pix primeiro (aba Ajustes → Pix e vencimento).');go('pessoas');setTimeout(()=>document.getElementById('cfgChave').focus(),100);return}
     abrirQR(`${r.p.name} · ${brl(r.falta)}`,pix);
   });
 }
@@ -1225,5 +1240,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 // pede ao navegador para não apagar os dados salvos sem perguntar
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
+<script type="module" src="sync.js"></script>
 </body>
 </html>
