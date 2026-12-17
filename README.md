@@ -41,6 +41,7 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
 | 💸 **Adiantamentos** | A pessoa já te pagou parte de uma compra? Registre e ela some do que ela deve. |
 | ✅ **Controle de pagamento** | Registre pagamentos parciais ou "quitou tudo". Cada pessoa mostra quanto ainda falta. |
 | 🗂️ **Histórico de faturas** | Feche o mês, comece outro. Veja **quem ainda deve somando todas as faturas**. |
+| 📨 **Cobranças individuais** | Aba **Cobrar** com uma mensagem por pessoa, editável antes de enviar e marcada como "enviada". Recados automáticos: fixo (todo mês), do mês (ex.: "vou receber em dinheiro") e só para uma pessoa (ex.: "vou gerar um boleto"). |
 | 💬 **Cobrança com Pix** | Um toque abre o WhatsApp da pessoa com a lista de compras e o **Pix copia e cola** com o valor exato. Também gera o **QR code**. |
 | 🔁 **Parcelas automáticas** | Disse que a "Magazine 3/10" era da irmã? A 4/10 do mês seguinte já entra atribuída a ela. |
 | 🏷️ **Categorias automáticas** | Mercado, delivery, transporte, saúde, assinaturas… reconhecidas pelo nome da loja (e você pode corrigir). |
@@ -55,7 +56,7 @@ Todo mês o cartão é usado por mim e emprestado pra mãe, pra irmã, pro pai�
 
 1. **Importar**: envie o arquivo do extrato, tire uma foto/print da fatura ou cole o texto. Se for PDF, abra, selecione tudo e cole.
 2. **Classificar**: passe as compras uma a uma. Ficou na dúvida? Mande para *inconclusivo* e resolva depois.
-3. **Resumo**: confira os totais, ajuste o que precisar (✎) e toque em **💬 Cobrar** ou **⌗ Pix** para cada pessoa.
+3. **Resumo**: confira os totais, ajuste o que precisar (✎) e vá na aba **💬 Cobrar**: cada pessoa tem a mensagem pronta para conferir e enviar.
    - Antes, cadastre sua chave Pix e o dia de vencimento em **Ajustes → Pix e vencimento**, e o WhatsApp de cada pessoa.
 4. **Fechar fatura**: no fim do mês, use *Fechar fatura e arquivar*. Pagamentos atrasados continuam no **Histórico**.
 

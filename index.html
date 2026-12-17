@@ -122,6 +122,18 @@ details.fat summary b{flex:1;font-size:16px}
 .ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
 nav button i{font-style:normal;margin-right:4px}
 .sdot{font-size:14px;margin-left:6px;cursor:pointer;vertical-align:middle}
+.lbl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);margin-top:6px}
+.lbl small{font-size:12px}
+.lbl textarea{min-height:0;font-family:inherit;font-size:15px;color:var(--ink)}
+textarea.msgprev{min-height:120px;resize:vertical;overflow:hidden;font-family:inherit;font-size:14px;line-height:1.45;margin-top:8px}
+.cobcard .linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cobcard .linha input[type=text]{flex:1 1 220px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.enviado{font-size:12px;color:var(--pos);font-weight:600}
+.cobcard .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cobcard .acoes .btn{flex:1 1 auto}
+.cobcard.quitado{opacity:.75}
+code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:12px}
 .drop.foto{margin-top:8px;padding:12px 16px;border-style:solid}
 .drop.foto .dico{font-size:22px}
 .cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
@@ -225,6 +237,7 @@ body{overscroll-behavior-y:contain}
     <button data-v="importar" class="on"><i>📥</i><span>Importar</span></button>
     <button data-v="classificar"><i>🃏</i><span>Classificar</span> <span class="badge" id="bPend">0</span></button>
     <button data-v="resumo"><i>📊</i><span>Resumo</span></button>
+    <button data-v="cobrar"><i>💬</i><span>Cobrar</span></button>
     <button data-v="historico"><i>🗂️</i><span>Histórico</span></button>
     <button data-v="pessoas"><i>⚙️</i><span>Ajustes</span></button>
   </nav>
@@ -293,6 +306,20 @@ body{overscroll-behavior-y:contain}
     <div id="porPessoa"></div>
   </section>
 
+  <!-- COBRAR -->
+  <section id="v-cobrar" class="hidden">
+    <div class="vencBox"></div>
+    <div class="panel">
+      <h2>💬 Cobranças individuais</h2>
+      <p class="hint">Uma mensagem por pessoa. Confira, edite se quiser e envie.</p>
+      <div class="filtros"><select id="cobFat"></select></div>
+      <label class="lbl">Recado deste mês <small>(vai para todos desta fatura)</small>
+        <textarea id="cobRecado" rows="2" placeholder="Ex: Esse mês vou receber em dinheiro 💵"></textarea></label>
+      <p class="hint">Dá para usar <code>{nome}</code>, <code>{falta}</code>, <code>{total}</code> e <code>{fatura}</code>. A saudação e o recado fixo de todo mês ficam em ⚙️ Ajustes.</p>
+    </div>
+    <div id="cobLista"></div>
+  </section>
+
   <!-- HISTORICO -->
   <section id="v-historico" class="hidden">
     <div class="panel">
@@ -351,6 +378,13 @@ body{overscroll-behavior-y:contain}
         <label>Dia do vencimento da fatura<input type="number" id="cfgVenc" min="1" max="31" placeholder="ex: 10"></label>
         <label>Avisar quantos dias antes<input type="number" id="cfgDias" min="0" max="20" placeholder="3"></label>
       </div>
+      <h2 style="margin-top:16px">Mensagem automática</h2>
+      <div class="cfg">
+        <label>Saudação<input type="text" id="cfgSaudacao" placeholder="Oi, {nome}! 😊"></label>
+      </div>
+      <label class="lbl">Recado fixo <small>(vai no fim de toda cobrança, todo mês)</small>
+        <textarea id="cfgPadrao" rows="2" placeholder="Ex: Pode me pagar até o dia 10. Obrigado! 💙"></textarea></label>
+      <p class="hint">Use <code>{nome}</code>, <code>{falta}</code>, <code>{total}</code> e <code>{fatura}</code> para preencher sozinho.</p>
       <div class="row" style="margin-top:10px"><button class="btn" id="btnIcs">📅 Adicionar lembrete mensal ao calendário</button></div>
       <div class="msg" id="cfgMsg"></div>
     </div>
@@ -583,7 +617,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.
 function go(v){
   view=v;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  ['importar','classificar','resumo','historico','pessoas'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hidden',x!==v));
+  ['importar','classificar','resumo','cobrar','historico','pessoas'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hidden',x!==v));
   render();
 }
 function render(){
@@ -592,6 +626,7 @@ function render(){
   if(view==='resumo')renderResumo();
   if(view==='pessoas')renderPessoas();
   if(view==='historico')renderHistorico();
+  if(view==='cobrar')renderCobrar();
   renderVenc();
 }
 const fat=document.getElementById('fatura');
@@ -632,8 +667,9 @@ drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length){try{fileIn.file
 function arquivarAtual(){
   if(!S.txs.length)return false;
   S.arquivo.unshift({id:uid(),fatura:S.fatura||('Fatura de '+new Date().toLocaleDateString('pt-BR',{month:'short',year:'numeric'})),
-    fechada:new Date().toISOString(),txs:S.txs,people:JSON.parse(JSON.stringify(S.people)),pagos:S.pagos});
-  S.txs=[];S.hist=[];S.pagos={};S.fatura='';fat.value='';save();return true;
+    fechada:new Date().toISOString(),txs:S.txs,people:JSON.parse(JSON.stringify(S.people)),pagos:S.pagos,
+    recado:S.recado||'',recados:S.recados||{},enviados:S.enviados||{},pixOff:S.pixOff||{}});
+  S.txs=[];S.hist=[];S.pagos={};S.recado='';S.recados={};S.enviados={};S.pixOff={};S.fatura='';fat.value='';save();return true;
 }
 document.getElementById('btnNova').onclick=()=>{
   const m=document.getElementById('impMsg');
@@ -883,7 +919,7 @@ function renderResumo(){
     if(v==='split')return;
     atribuir(t,v==='pend'?null:v==='inc'?'inc':[v]);render();
   });
-  box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copiar(textoPessoa(per[b.dataset.copy]),b));
+  box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copiar(mensagem(S,'cur',b.dataset.copy),b));
   bindCobrar(box);
   box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>abrirEditor(S.txs.find(x=>x.id===b.dataset.ed)));
   bindPagamentos(box);
@@ -924,7 +960,7 @@ function renderHistorico(){
     </details>`;
   }).join('');
   bindCobrar(box);
-  box.querySelectorAll('[data-hcopy]').forEach(b=>b.onclick=e=>{e.preventDefault();const[fid,pid]=b.dataset.hcopy.split('|');const F=faturaPorId(fid);copiar(textoPessoa(calc(F).per[pid],F),b)});
+  box.querySelectorAll('[data-hcopy]').forEach(b=>b.onclick=e=>{e.preventDefault();const[fid,pid]=b.dataset.hcopy.split('|');const F=faturaPorId(fid);copiar(mensagem(F,fid,pid),b)});
   box.querySelectorAll('[data-reopen]').forEach(b=>b.onclick=()=>{
     const a=S.arquivo.find(x=>x.id===b.dataset.reopen);
     if(S.txs.length&&!confirm(`A fatura atual "${S.fatura||'sem nome'}" será arquivada para reabrir "${a.fatura}". Continuar?`))return;
@@ -932,7 +968,7 @@ function renderHistorico(){
     S.arquivo=S.arquivo.filter(x=>x.id!==a.id);
     // reincorpora pessoas que não existem mais
     a.people.forEach(p=>{if(!P(p.id))S.people.push(p)});
-    S.txs=a.txs;S.pagos=a.pagos||{};S.fatura=a.fatura;fat.value=a.fatura;save();go(pend().length?'classificar':'resumo');
+    S.txs=a.txs;S.pagos=a.pagos||{};S.recado=a.recado||'';S.recados=a.recados||{};S.enviados=a.enviados||{};S.pixOff=a.pixOff||{};S.fatura=a.fatura;fat.value=a.fatura;save();go(pend().length?'classificar':'resumo');
   });
   box.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{
     const a=S.arquivo.find(x=>x.id===b.dataset.hdel);
@@ -1041,18 +1077,32 @@ function cobrarBtns(r,fid){
   if(r.p.eu||r.falta<=0.009)return '';
   return `<button class="btn" data-wa="${fid}|${r.p.id}">💬 Cobrar</button><button class="btn" data-qr="${fid}|${r.p.id}">⌗ Pix</button>`;
 }
-function textoCobranca(r,F){
-  let s=textoPessoa(r,F);
-  const pix=pixPayload(r.falta);
-  if(pix)s+=`\n\nPix copia e cola (${brl(r.falta)}):\n${pix}`;
-  return s;
+const preencher=(s,v)=>String(s).replace(/\{(nome|falta|total|fatura)\}/gi,(_,k)=>v[k.toLowerCase()]);
+function mensagem(F,fid,pid){
+  const r=calc(F).per[pid];const c=S.cfg||{};
+  const v={nome:r.p.name,total:brl(r.total),falta:brl(Math.max(0,r.falta)),fatura:F.fatura||'fatura atual'};
+  const L=[preencher(c.saudacao||'Oi, {nome}! 😊',v),`Segue o resumo do cartão${F.fatura?' — '+F.fatura:''}:`,''];
+  for(const {t,share,adi,com} of r.itens)
+    L.push(`• ${t.date?t.date+' ':''}${t.desc}${t.parcela?' ('+t.parcela+')':''}: ${brl(share)}${com.length?` (sua parte de ${brl(t.amount)})`:''}${adi?` — já adiantou ${brl(adi)}`:''}`);
+  L.push('',`*Total: ${brl(r.total)}*`);
+  if(r.pago>0.009)L.push(`Já pago: ${brl(r.pago)}`);
+  L.push(r.falta>0.009?`*Falta: ${brl(r.falta)}*`:'✅ Está tudo pago. Valeu!');
+  const notas=[c.padrao,F.recado,(F.recados||{})[pid]].filter(x=>x&&String(x).trim()).map(x=>preencher(String(x).trim(),v));
+  if(notas.length)L.push('',...notas);
+  const pix=r.falta>0.009&&!(F.pixOff||{})[pid]&&pixPayload(r.falta);
+  if(pix)L.push('',`Pix copia e cola (${brl(r.falta)}):`,pix);
+  return L.join('\n');
+}
+function abrirWhats(pid,texto){
+  let fone=String((P(pid)||{}).fone||'').replace(/\D/g,'');
+  if(fone&&fone.length<=11)fone='55'+fone;
+  window.open(`https://wa.me/${fone}?text=${encodeURIComponent(texto)}`,'_blank');
 }
 function bindCobrar(box){
   box.querySelectorAll('[data-wa]').forEach(b=>b.onclick=e=>{
-    e.preventDefault();const[fid,pid]=b.dataset.wa.split('|');const F=faturaPorId(fid);const r=calc(F).per[pid];
-    let fone=String((P(pid)||r.p).fone||'').replace(/\D/g,'');
-    if(fone&&fone.length<=11)fone='55'+fone;
-    window.open(`https://wa.me/${fone}?text=${encodeURIComponent(textoCobranca(r,F))}`,'_blank');
+    e.preventDefault();const[fid,pid]=b.dataset.wa.split('|');
+    cobFid=fid;go('cobrar');
+    setTimeout(()=>{const c=document.querySelector(`[data-cob="${pid}"]`);if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.style.outline='2px solid var(--acc)';setTimeout(()=>c.style.outline='',1500)}},60);
   });
   box.querySelectorAll('[data-qr]').forEach(b=>b.onclick=e=>{
     e.preventDefault();const[fid,pid]=b.dataset.qr.split('|');const F=faturaPorId(fid);const r=calc(F).per[pid];
@@ -1072,8 +1122,49 @@ document.getElementById('qrFechar').onclick=()=>document.getElementById('qrModal
 document.getElementById('qrModal').onclick=e=>{if(e.target.id==='qrModal')e.target.classList.add('hidden')};
 document.getElementById('qrCopy').onclick=e=>copiar(document.getElementById('qrPayload').value,e.target);
 
+/* ---------- ABA COBRAR ---------- */
+let cobFid='cur';
+function renderCobrar(){
+  const fs=todasFaturas();const sel=document.getElementById('cobFat');
+  if(!fs.some(x=>x.fid===cobFid))cobFid=fs.length?fs[0].fid:'cur';
+  sel.innerHTML=fs.map(({F,fid})=>`<option value="${fid}" ${fid===cobFid?'selected':''}>${esc(F.fatura||'Fatura atual')}</option>`).join('');
+  const lista=document.getElementById('cobLista');const rec=document.getElementById('cobRecado');
+  if(!fs.length){rec.value='';lista.innerHTML='<div class="panel"><p class="hint">Nenhuma fatura ainda.</p></div>';return}
+  const F=faturaPorId(cobFid);
+  if(document.activeElement!==rec)rec.value=F.recado||'';
+  const rs=Object.values(calc(F).per).filter(r=>!r.p.eu&&r.total>0);
+  rs.sort((a,b)=>(b.falta>0.009)-(a.falta>0.009));
+  if(!rs.length){lista.innerHTML='<div class="panel"><p class="hint">Ninguém para cobrar nesta fatura.</p></div>';return}
+  const env=F.enviados||{};
+  lista.innerHTML=rs.map(r=>{const pid=r.p.id;const q=r.falta<=0.009;const temFone=!!(P(pid)||{}).fone;
+    return `<div class="panel person cobcard ${q?'quitado':''}" data-cob="${pid}" style="border-left-color:${r.p.color}">
+      <div class="phead"><h2>${esc(r.p.name)}</h2>${env[pid]?`<span class="enviado">✓ enviado ${new Date(env[pid]).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</span>`:''}
+        <span class="sum">${q?'<span class="ok">✓ quitado</span>':`<span class="due">${brl(r.falta)}</span>`}</span></div>
+      <div class="linha"><input type="text" data-rp="${pid}" value="${esc((F.recados||{})[pid]||'')}" placeholder="Recado só para ${esc(r.p.name)} (ex: vou gerar um boleto)"></div>
+      ${q?'':`<div class="linha"><label class="chk"><input type="checkbox" data-px="${pid}" ${(F.pixOff||{})[pid]?'':'checked'}> Incluir Pix copia e cola</label></div>`}
+      <textarea class="msgprev" data-msg="${pid}">${esc(mensagem(F,cobFid,pid))}</textarea>
+      <div class="acoes"><button class="btn pri" data-env="${pid}">💬 Enviar no WhatsApp${temFone?'':' *'}</button><button class="btn" data-cp="${pid}">Copiar</button>
+        ${q?'':`<button class="btn" data-qr="${cobFid}|${pid}">⌗ QR Pix</button>`}<button class="btn ghost" data-rf="${pid}" title="Refazer o texto com os dados atuais">↺</button></div>
+      ${temFone?'':`<p class="hint">* Sem número cadastrado: o WhatsApp vai pedir para escolher o contato. Cadastre em ⚙️ Ajustes.</p>`}
+    </div>`}).join('');
+  const ajustar=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'};
+  lista.querySelectorAll('[data-msg]').forEach(t=>{ajustar(t);t.oninput=()=>ajustar(t)});
+  const regen=pid=>{const t=lista.querySelector(`[data-msg="${pid}"]`);t.value=mensagem(F,cobFid,pid);ajustar(t)};
+  const marcar=pid=>{F.enviados=F.enviados||{};F.enviados[pid]=new Date().toISOString();save();
+    const h=lista.querySelector(`[data-cob="${pid}"] .phead`);if(h&&!h.querySelector('.enviado'))h.querySelector('h2').insertAdjacentHTML('afterend','<span class="enviado">✓ enviado agora</span>')};
+  lista.querySelectorAll('[data-rp]').forEach(i=>i.oninput=()=>{F.recados=F.recados||{};F.recados[i.dataset.rp]=i.value;save();regen(i.dataset.rp)});
+  lista.querySelectorAll('[data-px]').forEach(c=>c.onchange=()=>{F.pixOff=F.pixOff||{};if(c.checked)delete F.pixOff[c.dataset.px];else F.pixOff[c.dataset.px]=true;save();regen(c.dataset.px)});
+  lista.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>regen(b.dataset.rf));
+  lista.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{copiar(lista.querySelector(`[data-msg="${b.dataset.cp}"]`).value,b);marcar(b.dataset.cp)});
+  lista.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{abrirWhats(b.dataset.env,lista.querySelector(`[data-msg="${b.dataset.env}"]`).value);marcar(b.dataset.env)});
+  bindCobrar(lista);
+}
+document.getElementById('cobFat').onchange=e=>{cobFid=e.target.value;renderCobrar()};
+document.getElementById('cobRecado').oninput=e=>{const F=faturaPorId(cobFid);if(!F)return;F.recado=e.target.value;save();
+  document.querySelectorAll('#cobLista [data-msg]').forEach(t=>{t.value=mensagem(F,cobFid,t.dataset.msg);t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px'})};
+
 /* ---------- CONFIG + VENCIMENTO ---------- */
-const CFG={cfgChave:'chave',cfgNome:'nome',cfgCidade:'cidade',cfgVenc:'venc',cfgDias:'dias'};
+const CFG={cfgChave:'chave',cfgNome:'nome',cfgCidade:'cidade',cfgVenc:'venc',cfgDias:'dias',cfgSaudacao:'saudacao',cfgPadrao:'padrao'};
 for(const[id,k] of Object.entries(CFG)){
   const el=document.getElementById(id);el.value=(S.cfg||{})[k]??'';
   el.onchange=()=>{S.cfg[k]=el.value.trim();save();renderVenc();
